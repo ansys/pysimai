@@ -28,8 +28,8 @@ import pytest
 from ansys.simai.core.errors import InvalidArguments
 
 
-def test_get_geomai_geometry_by_id(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_get_geomai_geometry_by_id(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/geometries/geom-123",
         json={"id": "geom-123", "name": "my_geometry.vtp", "state": "successful"},
@@ -40,8 +40,8 @@ def test_get_geomai_geometry_by_id(simai_client, httpx_mock):
     assert geometry.name == "my_geometry.vtp"
 
 
-def test_get_geomai_geometry_by_name(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_get_geomai_geometry_by_name(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/geometries/name/my%20geometry.vtp",
         json={"id": "geom-456", "name": "my geometry.vtp", "state": "successful"},
@@ -61,8 +61,8 @@ def test_get_geomai_geometry_invalid_arguments(simai_client):
     assert str(e.value) == "Cannot specify both 'id' and 'name' arguments."
 
 
-def test_list_geomai_geometries(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_list_geomai_geometries(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/geometries/",
         json=[
@@ -75,8 +75,8 @@ def test_list_geomai_geometries(simai_client, httpx_mock):
     assert [geometry.id for geometry in geometries] == ["geom-1", "geom-2"]
 
 
-def test_upload_geomai_geometry(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_upload_geomai_geometry(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="POST",
         url="https://test.test/geomai/geometries/",
         json={
@@ -85,19 +85,19 @@ def test_upload_geomai_geometry(simai_client, httpx_mock):
         },
         status_code=201,
     )
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="PUT",
         url="https://test.test/geomai/geometries/geom-123/part",
         json={"url": "https://s3.test/part-1"},
         status_code=200,
     )
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="PUT",
         url="https://s3.test/part-1",
         headers={"ETag": "etag-1"},
         status_code=200,
     )
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="POST",
         url="https://test.test/geomai/geometries/geom-123/complete",
         status_code=200,
@@ -108,7 +108,7 @@ def test_upload_geomai_geometry(simai_client, httpx_mock):
     assert geometry.id == "geom-123"
     assert geometry.name == "my_geometry.vtp"
 
-    requests = httpx_mock.get_requests()
+    requests = httpx2_mock.get_requests()
     assert json.loads(requests[0].content) == {"name": "my_geometry", "file_extension": "vtp"}
     assert json.loads(requests[-1].content) == {
         "upload_id": "upload-1",
@@ -122,8 +122,8 @@ def test_upload_geomai_geometry_unsupported_extension(simai_client):
     assert "Unsupported file extension 'txt'" in str(e.value)
 
 
-def test_rename_geomai_geometry(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_rename_geomai_geometry(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/geometries/geom-123",
         json={"id": "geom-123", "name": "my_geometry.vtp", "state": "successful"},
@@ -131,12 +131,12 @@ def test_rename_geomai_geometry(simai_client, httpx_mock):
     )
     geometry = simai_client.geomai.geometries.get(id="geom-123")
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="PATCH",
         url="https://test.test/geomai/geometries/geom-123",
         status_code=204,
     )
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/geometries/geom-123",
         json={"id": "geom-123", "name": "renamed.vtp", "state": "successful"},
@@ -147,8 +147,8 @@ def test_rename_geomai_geometry(simai_client, httpx_mock):
     assert geometry.name == "renamed.vtp"
 
 
-def test_delete_geomai_geometry(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_delete_geomai_geometry(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/geometries/geom-123",
         json={"id": "geom-123", "name": "my_geometry.vtp", "state": "successful"},
@@ -157,7 +157,7 @@ def test_delete_geomai_geometry(simai_client, httpx_mock):
     geometry = simai_client.geomai.geometries.get(id="geom-123")
     assert "geom-123" in simai_client.geomai.geometries._registry
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="DELETE",
         url="https://test.test/geomai/geometries/geom-123",
         status_code=202,
@@ -166,8 +166,8 @@ def test_delete_geomai_geometry(simai_client, httpx_mock):
     assert "geom-123" not in simai_client.geomai.geometries._registry
 
 
-def test_geomai_geometry_failure_reason(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_geomai_geometry_failure_reason(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/geometries/geom-123",
         json={

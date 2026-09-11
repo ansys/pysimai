@@ -30,9 +30,9 @@ from threading import Event
 from typing import NamedTuple
 from unittest.mock import Mock
 
-import httpx
+import httpx2
 import pytest
-from pytest_httpx import IteratorStream
+from pytest_httpx2 import IteratorStream
 
 from ansys.simai.core import SimAIClient
 from ansys.simai.core.api.client import ApiClient
@@ -43,7 +43,7 @@ from ansys.simai.core.utils.configuration import ClientConfig
 
 
 @pytest.mark.parametrize("sse_disabled", [True, False])
-def test_api_client_connects_to_sse_if_flag(httpx_mock, sse_disabled):
+def test_api_client_connects_to_sse_if_flag(httpx2_mock, sse_disabled):
     """WHEN ApiClient is created
     THEN it connects to the SSE URL if and only if no_sse_connection is not False
     """
@@ -54,9 +54,9 @@ def test_api_client_connects_to_sse_if_flag(httpx_mock, sse_disabled):
 
         def sse_connection(request):
             did_connect_to_sse_url.set()
-            return httpx.Response(200, headers={"Content-Type": "text/event-stream"}, text="{}")
+            return httpx2.Response(200, headers={"Content-Type": "text/event-stream"}, text="{}")
 
-        httpx_mock.add_callback(
+        httpx2_mock.add_callback(
             sse_connection,
             method="GET",
             url="https://test.test/sessions/events",
@@ -80,11 +80,11 @@ def test_api_client_connects_to_sse_if_flag(httpx_mock, sse_disabled):
     api.check_for_sse_error()
 
 
-def test_api_client_sse_endpoint_unreachable(httpx_mock):
+def test_api_client_sse_endpoint_unreachable(httpx2_mock):
     """WHEN ApiClient is created, if SSE endpoint is not reachable
     THEN a ConnectionError is raised
     """
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/sessions/events",
         text="Not found",
@@ -100,11 +100,24 @@ def test_api_client_sse_endpoint_unreachable(httpx_mock):
         )
 
 
-def test_api_client_sse_endpoint_wrong_organization(httpx_mock):
+def test_api_client_rejects_non_sse_response_before_iteration(httpx2_mock, mocker):
+    iterate = mocker.patch.object(httpx2.EventSource, "__iter__")
+    httpx2_mock.add_response(
+        url="https://test.test/sessions/events", headers={"Content-Type": "text/html"}
+    )
+
+    with pytest.raises(ConnectionError):
+        ApiClient(
+            ClientConfig(url="https://test.test", organization="toto", _disable_authentication=True)
+        )
+    iterate.assert_not_called()
+
+
+def test_api_client_sse_endpoint_wrong_organization(httpx2_mock):
     """WHEN ApiClient is created, if SSE endpoint returns 403
     THEN a ConnectionError is raised with correct error message
     """
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/sessions/events",
         text="User does not belong to the organization not_extrality or the organization does not exist.",
@@ -123,18 +136,18 @@ def test_api_client_sse_endpoint_wrong_organization(httpx_mock):
         )
 
 
-def test_wait_non_blocking_for_non_loading_items(simai_client, httpx_mock):
+def test_wait_non_blocking_for_non_loading_items(simai_client, httpx2_mock):
     """WHEN Creating Mesh, prediction, post-processing objects that are finished
     THEN wait can be called and are not blocking
     """
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="POST",
         url="https://test.test/geometries/7412/predictions",
         json={"id": "2222", "state": "successful"},
         status_code=200,
     )
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="POST",
         url="https://test.test/predictions/2222/post-processings/GlobalCoefficients",
         json={"id": "3333", "state": "successful"},
@@ -224,11 +237,11 @@ def test_sse_event_update_prediction_failure(sse_mixin, prediction_factory):
         pred.wait()
 
 
-def test_wait_timeout_false(simai_client, httpx_mock):
+def test_wait_timeout_false(simai_client, httpx2_mock):
     """WHEN wait timed out
     THEN the return value reflects that to the user (is False)
     """
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="POST",
         url="https://test.test/geometries/7412/predictions",
         json={"id": "2222", "state": "pending"},
@@ -396,7 +409,7 @@ def test_failed_client_init_closes_sse_connection(live_sse_server):
     assert live_sse_server.disconnected.wait(2)
 
 
-def test_reported_sse_error_does_not_pin_client(httpx_mock):
+def test_reported_sse_error_does_not_pin_client(httpx2_mock):
     reconnect = Event()
 
     def first_stream():
@@ -404,12 +417,12 @@ def test_reported_sse_error_does_not_pin_client(httpx_mock):
         yield b":end\n\n"
 
     url = "https://test.test/sessions/events"
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         url=url,
         headers={"Content-Type": "text/event-stream"},
         stream=IteratorStream(first_stream()),
     )
-    httpx_mock.add_response(url=url, status_code=403, text="Organization unavailable")
+    httpx2_mock.add_response(url=url, status_code=403, text="Organization unavailable")
     api = ApiClient(
         ClientConfig(url="https://test.test", organization="toto", _disable_authentication=True)
     )
@@ -430,7 +443,7 @@ def test_reported_sse_error_does_not_pin_client(httpx_mock):
 @pytest.fixture
 def tokens_retriever(tmp_path, monkeypatch):
     monkeypatch.setattr("ansys.simai.core.utils.auth.get_cache_dir", lambda: tmp_path)
-    with httpx.Client() as session:
+    with httpx2.Client() as session:
         retriever = _AuthTokensRetriever(None, session, "test-hash", "https://test.test")
         yield retriever
         retriever.close()
