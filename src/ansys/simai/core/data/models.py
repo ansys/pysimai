@@ -102,11 +102,14 @@ class ModelDirectory(Directory[Model]):
 
         """
         if not configuration.project:
-            raise InvalidArguments("The model configuration does not have a project set")
+            raise InvalidArguments("The model configuration does not have a project set.")
+
+        if not configuration.build_on_top:
+            configuration._validate_global_coefficients()
 
         is_trainable = configuration.project.is_trainable()
         if not is_trainable:
-            raise InvalidArguments(f"Cannot train model because: {is_trainable.reason}")
+            raise InvalidArguments(f"Cannot train model because: {is_trainable.reason}.")
 
         if configuration.build_on_top:
             response = self._client._api.launch_build_on_top(
