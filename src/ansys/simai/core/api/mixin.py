@@ -24,6 +24,7 @@ import logging
 import os
 import ssl
 import sys
+import weakref
 from io import BytesIO
 from pathlib import Path
 from typing import Any, BinaryIO, Dict, List, Optional, Union
@@ -41,6 +42,20 @@ from ansys.simai.core.utils.files import file_path_to_obj_file
 from ansys.simai.core.utils.requests import handle_response
 
 logger = logging.getLogger(__name__)
+
+
+def _close_session(session: httpx.Client) -> None:
+    """Cancel authenticator timers and close the underlying HTTP session."""
+    auth = getattr(session, "auth", None)
+    if hasattr(auth, "close"):
+        try:
+            auth.close()
+        except Exception:
+            logger.debug("Ignoring error while closing authenticator.", exc_info=True)
+    try:
+        session.close()
+    except Exception:
+        logger.debug("Ignoring error while closing HTTP session.", exc_info=True)
 
 
 class ApiClientMixin:
@@ -76,7 +91,23 @@ class ApiClientMixin:
             mounts=mounts, headers=self._get_user_agent(), follow_redirects=True, timeout=15.0
         )
         self._url_prefix = config.url
-        self._session.auth = Authenticator(config, self._session)
+        try:
+            self._session.auth = Authenticator(config, self._session)
+        except BaseException:
+            self._session.close()
+            raise
+        self._finalizer = weakref.finalize(self, _close_session, self._session)
+        self._finalizer.atexit = False
+
+    def close(self) -> None:
+        """Close the HTTP session and release associated resources."""
+        self._finalizer()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        self.close()
 
     def _get_user_agent(self) -> dict:
         """Get the user-agent header."""

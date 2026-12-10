@@ -14,12 +14,15 @@ instance:
 
     import ansys.simai.core as asc
 
-    simai_client = asc.SimAIClient(organization="my-company")
+    with asc.SimAIClient(organization="my-company") as simai_client:
+        ...
 
 
 As demonstrated in the preceding code, you configure the instance by
 passing the required parameters on client creation. You are prompted
-for any missing parameters.
+for any missing parameters. Using the client as a context manager (or calling
+:meth:`~ansys.simai.core.client.SimAIClient.close` when done) ensures its HTTP
+connections and background event listener are released cleanly.
 
 Once you understand how creating an instance works, you can look into using a
 :ref:`configuration file<config_file>` for creating a client instance.

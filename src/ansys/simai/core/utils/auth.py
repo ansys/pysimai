@@ -26,6 +26,7 @@ import os
 import random
 import threading
 import time
+import weakref
 import webbrowser
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
@@ -250,13 +251,23 @@ class _AuthTokensRetriever:
             # Skip scheduling: refresh token too close to expiration (max SSO session nearly reached)
             return
         self.refresh_timer.cancel()
+        retriever_ref = weakref.ref(self)
+
+        def _refresh_if_alive() -> None:
+            retriever = retriever_ref()
+            if retriever is not None:
+                retriever.get_tokens(force_refresh=True)
+
         self.refresh_timer = threading.Timer(
             refresh_expires_in - TOKEN_REFRESH_BUFFER,
-            self.get_tokens,
-            kwargs={"force_refresh": True},
+            _refresh_if_alive,
         )
         self.refresh_timer.daemon = True
         self.refresh_timer.start()
+
+    def close(self) -> None:
+        """Cancel any scheduled authentication refresh timer."""
+        self.refresh_timer.cancel()
 
     def _get_static_auth_tokens(self) -> _AuthTokens:
         if self._static_auth_tokens is None:
@@ -382,6 +393,11 @@ class Authenticator(httpx.Auth):
         )
         auth = self.tokens_retriever.get_tokens()
         self._update_user_uuid(auth.access_token)
+
+    def close(self) -> None:
+        """Cancel background authentication timers."""
+        if self._enabled:
+            self.tokens_retriever.close()
 
     def _update_user_uuid(self, access_token: str) -> None:
         self._last_access_token = access_token
