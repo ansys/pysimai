@@ -27,7 +27,7 @@ import sys
 import weakref
 from io import BytesIO
 from pathlib import Path
-from typing import Any, BinaryIO, Dict, List, Optional, Union
+from typing import Any, BinaryIO, Dict, List, Optional, Union, cast
 from urllib.parse import urljoin
 
 import httpx
@@ -45,17 +45,10 @@ logger = logging.getLogger(__name__)
 
 
 def _close_session(session: httpx.Client) -> None:
-    """Cancel authenticator timers and close the underlying HTTP session."""
-    auth = getattr(session, "auth", None)
-    if hasattr(auth, "close"):
-        try:
-            auth.close()
-        except Exception:
-            logger.debug("Ignoring error while closing authenticator.", exc_info=True)
     try:
+        cast("Authenticator", session.auth).close()
+    finally:
         session.close()
-    except Exception:
-        logger.debug("Ignoring error while closing HTTP session.", exc_info=True)
 
 
 class ApiClientMixin:

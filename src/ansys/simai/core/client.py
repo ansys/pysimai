@@ -124,20 +124,10 @@ class SimAIClient:
     def close(self) -> None:
         """Close the client, stopping the SSE listener thread and closing HTTP connections.
 
-        Calling this method multiple times is safe and has no effect after the first call.
-        Alternatively, use :class:`SimAIClient` as a context manager to ensure automatic cleanup.
+        Calling this method multiple times is safe.
 
         Raises:
-            TimeoutError: If the SSE listener does not stop within the shutdown timeout.
-                The HTTP session is still closed.
-
-        Example:
-            .. code-block:: python
-
-                import ansys.simai.core as asc
-
-                with asc.from_config() as simai_client:
-                    simai_client.projects.list()
+            TimeoutError: If the SSE listener does not stop in time. The HTTP session is still closed.
         """
         self._api.close()
 

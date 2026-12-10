@@ -41,148 +41,103 @@ SSE_ENDPOINT = "sessions/events"
 
 
 class _SSEWorker:
-    """Runs the SSE listener loop without holding a strong reference to the client.
-
-    Because live Python threads pin their target object, keeping the loop on this
-    standalone worker allows an abandoned :class:`SimAIClient` / :class:`ApiClient`
-    to be garbage-collected and its SSE stream closed automatically via
-    :func:`weakref.finalize`.
-    """
+    """Runs the SSE loop apart from the client, so that a dropped client can be garbage-collected."""
 
     def __init__(
         self,
         session: httpx.Client,
-        sse_url: str,
+        url: str,
         api_ref: "weakref.ref[SSEMixin]",
         stop_after_first_event: bool = False,
     ) -> None:
         self._session = session
-        self._sse_url = sse_url
+        self._url = url
         self._api_ref = api_ref
         self._stop_after_first_event = stop_after_first_event
-        self._stop_event = Event()
-        self._started_event = Event()
+        self._stopped = Event()
         self._lock = Lock()
-        self._active_response: Optional[httpx.Response] = None
-        self._error: Optional[tuple[type[Exception], str]] = None
+        self._response: Optional[httpx.Response] = None
+        self.started = Event()
+        # Not the exception itself: its traceback would pin the client.
+        self.error: Optional[tuple[type[Exception], str]] = None
         self.thread = Thread(target=self._run, daemon=True, name="SSEListener")
-
-    def start(self) -> None:
         self.thread.start()
 
-    def wait_started(self, timeout: float = 2.0) -> bool:
-        return self._started_event.wait(timeout=timeout)
-
-    def check_for_error(self) -> None:
-        if self._error is not None:
-            error_type, message = self._error
-            raise error_type(message)
-
     def stop(self, timeout: float = 2.0) -> None:
-        """Interrupt a streaming read and wait for the listener to exit."""
-        self._stop_event.set()
-        self._started_event.set()
+        self._stopped.set()
         with self._lock:
-            response = self._active_response
+            response = self._response
         if response is not None and not response.is_closed:
-            # Closing a socket from another thread need not wake a blocked recv().
-            # Shut down the SSE connection first; the listener owns response cleanup.
+            # Closing a socket from another thread doesn't wake a blocked recv(), shutting it down does.
             stream = response.extensions.get("network_stream")
             sock = stream.get_extra_info("socket") if stream is not None else None
             try:
                 if sock is not None:
                     sock.shutdown(socket.SHUT_RDWR)
                 else:
-                    response.close()  # Transports without a network socket.
+                    response.close()
             except OSError:
-                pass  # The connection was already closed.
-        if self.thread.is_alive() and threading.current_thread() is not self.thread:
-            self.thread.join(timeout=timeout)
+                pass
+        if threading.current_thread() is not self.thread:
+            self.thread.join(timeout)
             if self.thread.is_alive():
-                # E.g. auth or connection setup is blocked before we have a response.
                 raise TimeoutError("The SSE listener did not stop in time.")
 
     def _dispatch(self, sse: ServerSentEvent) -> bool:
-        """Forward an SSE event to the client if it is still alive.
-
-        Scoped in a helper so the strong reference to ``api`` is dropped before
-        blocking on the next SSE read.
-        """
+        # Separate frame so the client isn't referenced while blocking on the next read.
         api = self._api_ref()
-        if api is None:
-            self._stop_event.set()
-            return False
-        api._handle_sse_event(sse)
-        return True
+        if api is not None:
+            api._handle_sse_event(sse)
+        return api is not None
 
     def _run(self) -> None:
+        last_event_id = ""
+        reconnection_delay = 0.0
         try:
-            last_event_id = ""
-            reconnection_delay = 0.0
-
-            while not self._stop_event.is_set():
+            while not self._stopped.wait(reconnection_delay):
+                headers = {"Accept": "text/event-stream"}
+                if last_event_id:
+                    headers["Last-Event-ID"] = last_event_id
                 try:
-                    if reconnection_delay and self._stop_event.wait(reconnection_delay):
-                        return
-                    headers = {"Accept": "text/event-stream"}
-                    if last_event_id:
-                        headers["Last-Event-ID"] = last_event_id
-
                     with connect_sse(
-                        self._session, "GET", self._sse_url, headers=headers, timeout=15
+                        self._session, "GET", self._url, headers=headers, timeout=15
                     ) as event_source:
                         with self._lock:
-                            if self._stop_event.is_set():
+                            if self._stopped.is_set():
                                 return
-                            self._active_response = event_source.response
-                        try:
-                            _raise_for_status(event_source.response)
-                            event_source._check_content_type()
-                            self._started_event.set()
+                            self._response = event_source.response
+                        _raise_for_status(event_source.response)
+                        event_source._check_content_type()
+                        self.started.set()
 
-                            for sse in event_source.iter_sse():
-                                if self._stop_event.is_set():
-                                    return
-                                last_event_id = sse.id
-                                reconnection_delay = (sse.retry or 1000) / 1000
-                                if not self._dispatch(sse):
-                                    return
-                                if self._stop_after_first_event:
-                                    return
-                        finally:
-                            with self._lock:
-                                self._active_response = None
+                        for sse in event_source.iter_sse():
+                            last_event_id = sse.id
+                            reconnection_delay = (sse.retry or 1000) / 1000
+                            if not self._dispatch(sse) or self._stop_after_first_event:
+                                return
                 except httpx.ReadError as e:
-                    if self._stop_event.is_set():
-                        return
-                    logger.info(f"SSE disconnection: {e}")
+                    if not self._stopped.is_set():
+                        logger.info(f"SSE disconnection: {e}")
                 except httpx.RemoteProtocolError as e:
-                    if self._stop_event.is_set():
-                        return
-                    logger.info(f"SSE connection lost (incomplete response): {e}")
+                    if not self._stopped.is_set():
+                        logger.info(f"SSE connection lost (incomplete response): {e}")
                 except httpx.HTTPError as e:
-                    if self._stop_event.is_set():
-                        return
                     if isinstance(e, httpx.HTTPStatusError) and e.response.status_code == 403:
                         raise ConnectionError(e.response.text) from e
                     raise ConnectionError("Impossible to connect to event's endpoint.") from e
                 except Exception as e:
-                    if self._stop_event.is_set():
-                        return
                     raise ApiClientError("Unhandled exception in SSE thread") from e
                 if self._stop_after_first_event:
                     return
-        except Exception as exc:
-            if not self._stop_event.is_set():
-                # Keep diagnostics, but never pin client frames via a stored traceback.
+        except Exception as e:
+            if not self._stopped.is_set():
                 logger.debug("SSE listener failed.", exc_info=True)
-                self._error = (type(exc), str(exc))
+                self.error = (type(e), str(e))
         finally:
-            self._started_event.set()
+            self.started.set()
 
 
 def _close_sse_and_session(worker: _SSEWorker, session: httpx.Client) -> None:
-    """Stop the SSE worker before closing the shared HTTP session."""
     try:
         worker.stop()
     finally:
@@ -195,57 +150,50 @@ class SSEMixin(ApiClientMixin):
     def __init__(self, config: ClientConfig, simai_client=None):
         super().__init__(config=config)
 
-        if simai_client is not None:
-            self._simai_client_ref = weakref.ref(simai_client)
-        else:
-            self._simai_client_ref = None
+        if simai_client is None:
             logger.warning("SSEMixin has no SimAI client.")
+            self._simai_client_ref = lambda: None
+        else:
+            self._simai_client_ref = weakref.ref(simai_client)
 
+        self._sse_worker: Optional[_SSEWorker] = None
         # Disable sse thread in unit tests
         if config.no_sse_connection:
             logger.debug("Disabling SSE connection.")
-            self._sse_worker: Optional[_SSEWorker] = None
             return
 
-        stop_after_first_event = getattr(config, "_stop_sse_threads", False)
         logger.debug("Starting SSE listener thread.")
         self._sse_worker = _SSEWorker(
-            session=self._session,
-            sse_url=self._get_sse_url(),
-            api_ref=weakref.ref(self),
-            stop_after_first_event=stop_after_first_event,
+            self._session,
+            self._get_sse_url(),
+            weakref.ref(self),
+            getattr(config, "_stop_sse_threads", False),
         )
-        # Replace the base session finalizer so SSE always stops before closing the session.
+        # The SSE worker must stop before the session it uses is closed.
         self._finalizer.detach()
         self._finalizer = weakref.finalize(
             self, _close_sse_and_session, self._sse_worker, self._session
         )
         self._finalizer.atexit = False
 
-        self._sse_worker.start()
-        logger.debug("Started listener thread.")
-        self._sse_worker.wait_started(timeout=2)
+        self._sse_worker.started.wait(timeout=2)
         try:
             self.check_for_sse_error()
-        except BaseException:
+        except Exception:
             self.close()
             raise
 
     @property
     def simai_client(self):
-        return self._simai_client_ref() if self._simai_client_ref is not None else None
-
-    @property
-    def _sse_listener(self) -> Optional[Thread]:
-        return self._sse_worker.thread if self._sse_worker is not None else None
+        return self._simai_client_ref()
 
     def check_for_sse_error(self) -> None:
         """Check if the SSE thread has raised an exception.
         Raises the exception if one occurred.
         """
-        if self._sse_worker is None:
-            return
-        self._sse_worker.check_for_error()
+        if self._sse_worker is not None and self._sse_worker.error is not None:
+            error_type, message = self._sse_worker.error
+            raise error_type(message)
 
     def _handle_sse_event(self, event: ServerSentEvent):
         try:

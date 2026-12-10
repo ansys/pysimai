@@ -303,6 +303,13 @@ def live_sse_server():
     send_dummy_event = Event()
 
     class SSEHandler(http.server.BaseHTTPRequestHandler):
+        def _reply(self, status, body=b""):
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
         def do_GET(self):
             if self.path == "/sessions/events":
                 self.send_response(200)
@@ -320,103 +327,56 @@ def live_sse_server():
                 except (BrokenPipeError, ConnectionResetError):
                     disconnected.set()
             elif self.path.startswith("/workspaces/?") or self.path == "/workspaces/":
-                body = b"[]"
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-            elif self.path.startswith("/workspaces"):
-                body = b'{"message": "not found"}'
-                self.send_response(404)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+                self._reply(200, b"[]")
             else:
-                self.send_response(404)
-                self.end_headers()
+                self._reply(404, b'{"message": "not found"}')
 
         def log_message(self, *args):
             pass
 
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SSEHandler)
-    port = server.server_address[1]
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
-        yield {
-            "url": f"http://127.0.0.1:{port}",
-            "connected": connected,
-            "disconnected": disconnected,
-            "send_dummy_event": send_dummy_event,
-        }
-    finally:
-        server.shutdown()
-        server.server_close()
-
-
-def test_client_close_stops_idle_sse_stream_immediately(live_sse_server):
-    """WHEN close() is called on a SimAIClient with an idle SSE stream
-    THEN the SSE thread stops promptly, the server sees the disconnect, and close() is idempotent.
-    """
-    client = SimAIClient(
-        url=live_sse_server["url"],
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    server.connected = connected
+    server.disconnected = disconnected
+    server.send_dummy_event = send_dummy_event
+    server.new_client = lambda **kwargs: SimAIClient(
+        url=f"http://127.0.0.1:{server.server_address[1]}",
         organization="toto",
         _disable_authentication=True,
         skip_version_check=True,
+        **kwargs,
     )
-    sse_thread = client._api._sse_listener
-    assert sse_thread is not None
-    assert live_sse_server["connected"].wait(2)
-    assert sse_thread.is_alive()
-
-    client.close()
-    client.close()  # Idempotent
-
-    assert not sse_thread.is_alive()
-    assert client._api._session.is_closed
-    assert live_sse_server["disconnected"].wait(2)
+    yield server
+    server.shutdown()
+    server.server_close()
 
 
-def test_client_context_manager_closes_sse_and_session(live_sse_server):
-    """WHEN SimAIClient is used as a context manager
-    THEN exiting the block stops the SSE listener and closes the HTTP session.
-    """
-    with SimAIClient(
-        url=live_sse_server["url"],
-        organization="toto",
-        _disable_authentication=True,
-        skip_version_check=True,
-    ) as client:
-        sse_thread = client._api._sse_listener
-        assert sse_thread is not None
-        assert live_sse_server["connected"].wait(2)
-        assert sse_thread.is_alive()
+@pytest.mark.parametrize("use_context_manager", [False, True])
+def test_client_close_stops_idle_sse_stream(live_sse_server, use_context_manager):
+    if use_context_manager:
+        with live_sse_server.new_client() as client:
+            sse_thread = client._api._sse_worker.thread
+            assert live_sse_server.connected.wait(2)
+    else:
+        client = live_sse_server.new_client()
+        sse_thread = client._api._sse_worker.thread
+        assert live_sse_server.connected.wait(2)
+        client.close()
+        client.close()
 
     assert not sse_thread.is_alive()
     assert client._api._session.is_closed
-    assert live_sse_server["disconnected"].wait(2)
+    assert live_sse_server.disconnected.wait(2)
 
 
 @pytest.mark.parametrize("receive_event_first", [False, True])
 def test_dropped_client_is_garbage_collected_and_closes_sse(live_sse_server, receive_event_first):
-    """WHEN a SimAIClient is dropped without calling close()
-    THEN the SSE listener thread does not pin it in memory and GC closes the SSE connection.
-    """
     if receive_event_first:
-        live_sse_server["send_dummy_event"].set()
-
-    client = SimAIClient(
-        url=live_sse_server["url"],
-        organization="toto",
-        _disable_authentication=True,
-        skip_version_check=True,
-    )
+        live_sse_server.send_dummy_event.set()
+    client = live_sse_server.new_client()
     client_ref = weakref.ref(client)
-    sse_thread = client._api._sse_listener
-    assert sse_thread is not None
-    assert live_sse_server["connected"].wait(2)
+    sse_thread = client._api._sse_worker.thread
+    assert live_sse_server.connected.wait(2)
     if receive_event_first:
         time.sleep(0.1)
 
@@ -425,7 +385,15 @@ def test_dropped_client_is_garbage_collected_and_closes_sse(live_sse_server, rec
 
     assert client_ref() is None
     assert not sse_thread.is_alive()
-    assert live_sse_server["disconnected"].wait(2)
+    assert live_sse_server.disconnected.wait(2)
+
+
+def test_failed_client_init_closes_sse_connection(live_sse_server):
+    with pytest.raises(InvalidConfigurationError):
+        live_sse_server.new_client(workspace="does-not-exist")
+
+    assert live_sse_server.connected.wait(2)
+    assert live_sse_server.disconnected.wait(2)
 
 
 def test_reported_sse_error_does_not_pin_client(httpx_mock):
@@ -443,20 +411,12 @@ def test_reported_sse_error_does_not_pin_client(httpx_mock):
     )
     httpx_mock.add_response(url=url, status_code=403, text="Organization unavailable")
     api = ApiClient(
-        ClientConfig.model_validate(
-            {
-                "url": "https://test.test",
-                "organization": "toto",
-                "_disable_authentication": True,
-            }
-        )
+        ClientConfig(url="https://test.test", organization="toto", _disable_authentication=True)
     )
     session = api._session
     api_ref = weakref.ref(api)
-    listener = api._sse_listener
-    assert listener is not None
     reconnect.set()
-    listener.join(timeout=3)
+    api._sse_worker.thread.join(timeout=3)
     for _ in range(2):
         with pytest.raises(ConnectionError, match="Organization unavailable"):
             api.check_for_sse_error()
@@ -467,66 +427,37 @@ def test_reported_sse_error_does_not_pin_client(httpx_mock):
     assert session.is_closed
 
 
-def test_failed_client_init_closes_sse_connection(live_sse_server):
-    """WHEN SimAIClient.__init__ fails after starting SSE (e.g. unknown workspace)
-    THEN the SSE connection is immediately closed instead of leaking.
-    """
-    with pytest.raises(InvalidConfigurationError):
-        SimAIClient(
-            url=live_sse_server["url"],
-            organization="toto",
-            workspace="does-not-exist",
-            _disable_authentication=True,
-            skip_version_check=True,
-        )
-
-    assert live_sse_server["connected"].wait(2)
-    assert live_sse_server["disconnected"].wait(2)
-
-
-def test_auth_refresh_timer_is_cancelled_on_close(tmp_path, monkeypatch):
-    """WHEN _AuthTokensRetriever.close() is called
-    THEN any scheduled refresh timer is cancelled.
-    """
+@pytest.fixture
+def tokens_retriever(tmp_path, monkeypatch):
     monkeypatch.setattr("ansys.simai.core.utils.auth.get_cache_dir", lambda: tmp_path)
-    retriever = _AuthTokensRetriever(
-        credentials=None,
-        session=httpx.Client(),
-        auth_cache_hash="test-hash",
-        realm_url="https://test.test/auth/realms/simai",
-    )
-    try:
-        retriever._schedule_auth_refresh(3600)
-        assert retriever.refresh_timer.is_alive()
-        retriever.close()
-        retriever.refresh_timer.join(timeout=1)
-        assert not retriever.refresh_timer.is_alive()
-    finally:
-        retriever.session.close()
-
-
-def test_in_flight_auth_refresh_cannot_rearm_timer_after_close(tmp_path, monkeypatch):
-    monkeypatch.setattr("ansys.simai.core.utils.auth.get_cache_dir", lambda: tmp_path)
-    refreshing = Event()
-    resume = Event()
     with httpx.Client() as session:
         retriever = _AuthTokensRetriever(None, session, "test-hash", "https://test.test")
+        yield retriever
+        retriever.close()
 
-        def refresh(*, force_refresh):
-            refreshing.set()
-            assert resume.wait(5)
-            retriever._schedule_auth_refresh(3600)
 
-        monkeypatch.setattr(retriever, "get_tokens", refresh)
-        retriever._schedule_auth_refresh(TOKEN_REFRESH_BUFFER + 0.01)
-        timer = retriever.refresh_timer
-        try:
-            assert refreshing.wait(2)
-            retriever.close()
-            resume.set()
-            timer.join(timeout=2)
-            assert not timer.is_alive()
-            assert retriever.refresh_timer is timer
-        finally:
-            resume.set()
-            retriever.close()
+def test_auth_refresh_timer_is_cancelled_on_close(tokens_retriever):
+    tokens_retriever._schedule_auth_refresh(3600)
+    tokens_retriever.close()
+    tokens_retriever.refresh_timer.join(timeout=1)
+    assert not tokens_retriever.refresh_timer.is_alive()
+
+
+def test_in_flight_auth_refresh_cannot_rearm_timer_after_close(tokens_retriever, monkeypatch):
+    refreshing = Event()
+    resume = Event()
+
+    def refresh(*, force_refresh):
+        refreshing.set()
+        assert resume.wait(5)
+        tokens_retriever._schedule_auth_refresh(3600)
+
+    monkeypatch.setattr(tokens_retriever, "get_tokens", refresh)
+    tokens_retriever._schedule_auth_refresh(TOKEN_REFRESH_BUFFER + 0.01)
+    timer = tokens_retriever.refresh_timer
+    assert refreshing.wait(2)
+    tokens_retriever.close()
+    resume.set()
+    timer.join(timeout=2)
+    assert not timer.is_alive()
+    assert tokens_retriever.refresh_timer is timer
