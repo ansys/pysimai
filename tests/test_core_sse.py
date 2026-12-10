@@ -20,17 +20,25 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+import gc
+import http.server
 import json
+import threading
+import time
+import weakref
 from threading import Event
 from typing import NamedTuple
 from unittest.mock import Mock
 
 import httpx
 import pytest
+from pytest_httpx import IteratorStream
 
+from ansys.simai.core import SimAIClient
 from ansys.simai.core.api.client import ApiClient
 from ansys.simai.core.data.post_processings import GlobalCoefficients, VolumeVTU
-from ansys.simai.core.errors import ConnectionError, ProcessingError
+from ansys.simai.core.errors import ConnectionError, InvalidConfigurationError, ProcessingError
+from ansys.simai.core.utils.auth import TOKEN_REFRESH_BUFFER, _AuthTokensRetriever
 from ansys.simai.core.utils.configuration import ClientConfig
 
 
@@ -285,3 +293,171 @@ def test_prediction_data_update(simai_client, prediction_factory):
     )
     assert pred.is_ready
     assert pred.confidence_score == "low"
+
+
+@pytest.fixture
+def live_sse_server():
+    """Keep the SSE response open without sending heartbeats to wake the client."""
+    connected = Event()
+    disconnected = Event()
+    send_dummy_event = Event()
+
+    class SSEHandler(http.server.BaseHTTPRequestHandler):
+        def _reply(self, status, body=b""):
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            if self.path == "/sessions/events":
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                connected.set()
+                try:
+                    if send_dummy_event.is_set():
+                        payload = json.dumps({"type": "session", "service": "test", "status": "ok"})
+                        self.wfile.write(f"id: 1\nevent: message\ndata: {payload}\n\n".encode())
+                        self.wfile.flush()
+                    self.connection.settimeout(10)
+                    if not self.connection.recv(1):
+                        disconnected.set()
+                except (BrokenPipeError, ConnectionResetError):
+                    disconnected.set()
+            elif self.path.startswith("/workspaces/?") or self.path == "/workspaces/":
+                self._reply(200, b"[]")
+            else:
+                self._reply(404, b'{"message": "not found"}')
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), SSEHandler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    server.connected = connected
+    server.disconnected = disconnected
+    server.send_dummy_event = send_dummy_event
+    server.new_client = lambda **kwargs: SimAIClient(
+        url=f"http://127.0.0.1:{server.server_address[1]}",
+        organization="toto",
+        _disable_authentication=True,
+        skip_version_check=True,
+        **kwargs,
+    )
+    yield server
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.mark.parametrize("use_context_manager", [False, True])
+def test_client_close_stops_idle_sse_stream(live_sse_server, use_context_manager):
+    if use_context_manager:
+        with live_sse_server.new_client() as client:
+            sse_thread = client._api._sse_worker.thread
+            assert live_sse_server.connected.wait(2)
+    else:
+        client = live_sse_server.new_client()
+        sse_thread = client._api._sse_worker.thread
+        assert live_sse_server.connected.wait(2)
+        client.close()
+        client.close()
+
+    assert not sse_thread.is_alive()
+    assert client._api._session.is_closed
+    assert live_sse_server.disconnected.wait(2)
+
+
+@pytest.mark.parametrize("receive_event_first", [False, True])
+def test_dropped_client_is_garbage_collected_and_closes_sse(live_sse_server, receive_event_first):
+    if receive_event_first:
+        live_sse_server.send_dummy_event.set()
+    client = live_sse_server.new_client()
+    client_ref = weakref.ref(client)
+    sse_thread = client._api._sse_worker.thread
+    assert live_sse_server.connected.wait(2)
+    if receive_event_first:
+        time.sleep(0.1)
+
+    del client
+    gc.collect()
+
+    assert client_ref() is None
+    assert not sse_thread.is_alive()
+    assert live_sse_server.disconnected.wait(2)
+
+
+def test_failed_client_init_closes_sse_connection(live_sse_server):
+    with pytest.raises(InvalidConfigurationError):
+        live_sse_server.new_client(workspace="does-not-exist")
+
+    assert live_sse_server.connected.wait(2)
+    assert live_sse_server.disconnected.wait(2)
+
+
+def test_reported_sse_error_does_not_pin_client(httpx_mock):
+    reconnect = Event()
+
+    def first_stream():
+        assert reconnect.wait(5)
+        yield b":end\n\n"
+
+    url = "https://test.test/sessions/events"
+    httpx_mock.add_response(
+        url=url,
+        headers={"Content-Type": "text/event-stream"},
+        stream=IteratorStream(first_stream()),
+    )
+    httpx_mock.add_response(url=url, status_code=403, text="Organization unavailable")
+    api = ApiClient(
+        ClientConfig(url="https://test.test", organization="toto", _disable_authentication=True)
+    )
+    session = api._session
+    api_ref = weakref.ref(api)
+    reconnect.set()
+    api._sse_worker.thread.join(timeout=3)
+    for _ in range(2):
+        with pytest.raises(ConnectionError, match="Organization unavailable"):
+            api.check_for_sse_error()
+
+    del api
+    gc.collect()
+    assert api_ref() is None
+    assert session.is_closed
+
+
+@pytest.fixture
+def tokens_retriever(tmp_path, monkeypatch):
+    monkeypatch.setattr("ansys.simai.core.utils.auth.get_cache_dir", lambda: tmp_path)
+    with httpx.Client() as session:
+        retriever = _AuthTokensRetriever(None, session, "test-hash", "https://test.test")
+        yield retriever
+        retriever.close()
+
+
+def test_auth_refresh_timer_is_cancelled_on_close(tokens_retriever):
+    tokens_retriever._schedule_auth_refresh(3600)
+    tokens_retriever.close()
+    tokens_retriever.refresh_timer.join(timeout=1)
+    assert not tokens_retriever.refresh_timer.is_alive()
+
+
+def test_in_flight_auth_refresh_cannot_rearm_timer_after_close(tokens_retriever, monkeypatch):
+    refreshing = Event()
+    resume = Event()
+
+    def refresh(*, force_refresh):
+        refreshing.set()
+        assert resume.wait(5)
+        tokens_retriever._schedule_auth_refresh(3600)
+
+    monkeypatch.setattr(tokens_retriever, "get_tokens", refresh)
+    tokens_retriever._schedule_auth_refresh(TOKEN_REFRESH_BUFFER + 0.01)
+    timer = tokens_retriever.refresh_timer
+    assert refreshing.wait(2)
+    tokens_retriever.close()
+    resume.set()
+    timer.join(timeout=2)
+    assert not timer.is_alive()
+    assert tokens_retriever.refresh_timer is timer

@@ -21,7 +21,7 @@
 # SOFTWARE.
 
 import logging
-from typing import List, Optional
+from typing import List, Optional, Self
 
 from pydantic import ValidationError
 
@@ -66,14 +66,19 @@ class SimAIClient:
 
     For keyword arguments, see the :class:`~ansys.simai.core.utils.configuration.ClientConfig` class.
 
+    :class:`SimAIClient` can be used as a context manager to ensure its SSE listener thread
+    and HTTP connections are closed automatically upon exit, or closed explicitly with
+    :meth:`close`.
+
     Example:
         .. code-block:: python
 
             import ansys.simai.core as asc
 
-            simai_client = asc.SimAIClient(
+            with asc.SimAIClient(
                 organization="company_name", https_proxy="http://company_proxy:3128"
-            )
+            ) as simai_client:
+                simai_client.projects.list()
     """
 
     @steal_kwargs_type_on_method(ClientConfig)
@@ -86,29 +91,51 @@ class SimAIClient:
         self._config = config
         api_client_class = getattr(config, "_api_client_class_override", ApiClient)
         self._api = api_client_class(simai_client=self, config=config)
-        self._process_gc_formula_directory = ProcessGlobalCoefficientDirectory(client=self)
-        self._geometry_directory = GeometryDirectory(client=self)
-        self._optimization_directory = OptimizationDirectory(client=self)
-        self._legacy_optimization_directory = LegacyOptimizationDirectory(client=self)
-        self._optimization_trial_run_directory = _LegacyOptimizationTrialRunDirectory(client=self)
-        self._post_processing_directory = PostProcessingDirectory(client=self)
-        self._project_directory = ProjectDirectory(client=self)
-        self._model_directory = ModelDirectory(client=self)
-        self._workspace_directory = WorkspaceDirectory(client=self)
-        self._prediction_directory = PredictionDirectory(client=self)
-        self._training_data_directory = TrainingDataDirectory(client=self)
-        self._training_data_part_directory = TrainingDataPartDirectory(client=self)
-        self._current_workspace = None
-        self._current_project = None
-        if config.workspace is not None:
-            self.set_current_workspace(config.workspace)
-        if config.project is not None:
-            self.set_current_project(config.project)
-        self._geomai_client = GeomAIClient(self, config)
-        self._me = CurrentUser(client=self)
+        try:
+            self._process_gc_formula_directory = ProcessGlobalCoefficientDirectory(client=self)
+            self._geometry_directory = GeometryDirectory(client=self)
+            self._optimization_directory = OptimizationDirectory(client=self)
+            self._legacy_optimization_directory = LegacyOptimizationDirectory(client=self)
+            self._optimization_trial_run_directory = _LegacyOptimizationTrialRunDirectory(
+                client=self
+            )
+            self._post_processing_directory = PostProcessingDirectory(client=self)
+            self._project_directory = ProjectDirectory(client=self)
+            self._model_directory = ModelDirectory(client=self)
+            self._workspace_directory = WorkspaceDirectory(client=self)
+            self._prediction_directory = PredictionDirectory(client=self)
+            self._training_data_directory = TrainingDataDirectory(client=self)
+            self._training_data_part_directory = TrainingDataPartDirectory(client=self)
+            self._current_workspace = None
+            self._current_project = None
+            if config.workspace is not None:
+                self.set_current_workspace(config.workspace)
+            if config.project is not None:
+                self.set_current_project(config.project)
+            self._geomai_client = GeomAIClient(self, config)
+            self._me = CurrentUser(client=self)
 
-        if not config.skip_version_check:
-            self._check_for_new_version()
+            if not config.skip_version_check:
+                self._check_for_new_version()
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self) -> None:
+        """Close the client, stopping the SSE listener thread and closing HTTP connections.
+
+        Calling this method multiple times is safe.
+
+        Raises:
+            TimeoutError: If the SSE listener does not stop in time. The HTTP session is still closed.
+        """
+        self._api.close()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        self.close()
 
     @property
     def current_workspace(self) -> Workspace:
@@ -332,7 +359,8 @@ class SimAIClient:
 
                 import ansys.simai.core as asc
 
-                simai_client = asc.from_config()
+                with asc.from_config() as simai_client:
+                    simai_client.projects.list()
 
         Note:
             The default paths are only supported on Unix systems.

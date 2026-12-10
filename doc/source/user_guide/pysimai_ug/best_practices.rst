@@ -3,6 +3,26 @@
 Best practices
 ==============
 
+Client lifecycle and connections
+--------------------------------
+
+Each :class:`~ansys.simai.core.client.SimAIClient` instance opens a background Server-Sent Events
+(SSE) stream and an HTTP connection pool to communicate with the SimAI API. To avoid accumulating
+open connections:
+
+- **Reuse a single client instance** across operations in your script rather than creating a new
+  client inside a loop.
+- **Use the client as a context manager** (or call :meth:`~ansys.simai.core.client.SimAIClient.close`)
+  so connections and background threads are released as soon as you are done:
+
+.. code-block:: python
+   :name: context-manager
+
+   import ansys.simai.core as asc
+
+   with asc.from_config() as simai_client:
+       projects = simai_client.projects.list()
+
 Asynchronicity
 --------------
 
