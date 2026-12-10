@@ -22,7 +22,7 @@
 
 import json
 import logging
-import sys
+import socket
 import threading
 import weakref
 from threading import Event, Lock, Thread
@@ -64,7 +64,7 @@ class _SSEWorker:
         self._started_event = Event()
         self._lock = Lock()
         self._active_response: Optional[httpx.Response] = None
-        self._exception = None
+        self._error: Optional[tuple[type[Exception], str]] = None
         self.thread = Thread(target=self._run, daemon=True, name="SSEListener")
 
     def start(self) -> None:
@@ -74,23 +74,33 @@ class _SSEWorker:
         return self._started_event.wait(timeout=timeout)
 
     def check_for_error(self) -> None:
-        if self._exception is not None:
-            _exc_type, exc_value, exc_traceback = self._exception
-            raise exc_value.with_traceback(exc_traceback)
+        if self._error is not None:
+            error_type, message = self._error
+            raise error_type(message)
 
     def stop(self, timeout: float = 2.0) -> None:
-        """Signal the SSE loop to exit and close any active streaming response."""
+        """Interrupt a streaming read and wait for the listener to exit."""
         self._stop_event.set()
         self._started_event.set()
         with self._lock:
             response = self._active_response
-        if response is not None:
+        if response is not None and not response.is_closed:
+            # Closing a socket from another thread need not wake a blocked recv().
+            # Shut down the SSE connection first; the listener owns response cleanup.
+            stream = response.extensions.get("network_stream")
+            sock = stream.get_extra_info("socket") if stream is not None else None
             try:
-                response.close()
-            except Exception:
-                logger.debug("Ignoring error while closing SSE response.", exc_info=True)
+                if sock is not None:
+                    sock.shutdown(socket.SHUT_RDWR)
+                else:
+                    response.close()  # Transports without a network socket.
+            except OSError:
+                pass  # The connection was already closed.
         if self.thread.is_alive() and threading.current_thread() is not self.thread:
             self.thread.join(timeout=timeout)
+            if self.thread.is_alive():
+                # E.g. auth or connection setup is blocked before we have a response.
+                raise TimeoutError("The SSE listener did not stop in time.")
 
     def _dispatch(self, sse: ServerSentEvent) -> bool:
         """Forward an SSE event to the client if it is still alive.
@@ -162,18 +172,21 @@ class _SSEWorker:
                     raise ApiClientError("Unhandled exception in SSE thread") from e
                 if self._stop_after_first_event:
                     return
-        except Exception:
+        except Exception as exc:
             if not self._stop_event.is_set():
-                # Propagate exceptions to main thread
-                self._exception = sys.exc_info()
+                # Keep diagnostics, but never pin client frames via a stored traceback.
+                logger.debug("SSE listener failed.", exc_info=True)
+                self._error = (type(exc), str(exc))
         finally:
             self._started_event.set()
 
 
 def _close_sse_and_session(worker: _SSEWorker, session: httpx.Client) -> None:
     """Stop the SSE worker before closing the shared HTTP session."""
-    worker.stop()
-    _close_session(session)
+    try:
+        worker.stop()
+    finally:
+        _close_session(session)
 
 
 class SSEMixin(ApiClientMixin):

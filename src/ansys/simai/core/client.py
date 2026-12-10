@@ -125,7 +125,11 @@ class SimAIClient:
         """Close the client, stopping the SSE listener thread and closing HTTP connections.
 
         Calling this method multiple times is safe and has no effect after the first call.
-        Alternatively, use :class:`SimAIClient` as a context manager to ensure automatic cleanup:
+        Alternatively, use :class:`SimAIClient` as a context manager to ensure automatic cleanup.
+
+        Raises:
+            TimeoutError: If the SSE listener does not stop within the shutdown timeout.
+                The HTTP session is still closed.
 
         Example:
             .. code-block:: python

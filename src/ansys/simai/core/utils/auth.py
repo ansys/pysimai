@@ -203,6 +203,8 @@ class _AuthTokensRetriever:
         self.session = session
         self.token_url = f"{realm_url}/protocol/openid-connect/token"
         self.device_auth_url = f"{realm_url}/protocol/openid-connect/auth/device"
+        self._timer_lock = threading.Lock()
+        self._closed = False
         self.refresh_timer = threading.Timer(0, lambda: None)
         self.cache_file_path = str(get_cache_dir() / f"tokens-{auth_cache_hash}.json")
         self._static_auth_tokens = _tokens_from_access_token(access_token) if access_token else None
@@ -250,7 +252,6 @@ class _AuthTokensRetriever:
         if refresh_expires_in <= TOKEN_REFRESH_BUFFER:
             # Skip scheduling: refresh token too close to expiration (max SSO session nearly reached)
             return
-        self.refresh_timer.cancel()
         retriever_ref = weakref.ref(self)
 
         def _refresh_if_alive() -> None:
@@ -258,16 +259,22 @@ class _AuthTokensRetriever:
             if retriever is not None:
                 retriever.get_tokens(force_refresh=True)
 
-        self.refresh_timer = threading.Timer(
-            refresh_expires_in - TOKEN_REFRESH_BUFFER,
-            _refresh_if_alive,
-        )
-        self.refresh_timer.daemon = True
-        self.refresh_timer.start()
+        with self._timer_lock:
+            if self._closed:
+                return
+            self.refresh_timer.cancel()
+            self.refresh_timer = threading.Timer(
+                refresh_expires_in - TOKEN_REFRESH_BUFFER,
+                _refresh_if_alive,
+            )
+            self.refresh_timer.daemon = True
+            self.refresh_timer.start()
 
     def close(self) -> None:
-        """Cancel any scheduled authentication refresh timer."""
-        self.refresh_timer.cancel()
+        """Cancel the timer and prevent an in-flight refresh from rearming it."""
+        with self._timer_lock:
+            self._closed = True
+            self.refresh_timer.cancel()
 
     def _get_static_auth_tokens(self) -> _AuthTokens:
         if self._static_auth_tokens is None:
