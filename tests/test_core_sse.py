@@ -37,7 +37,12 @@ from pytest_httpx import IteratorStream
 from ansys.simai.core import SimAIClient
 from ansys.simai.core.api.client import ApiClient
 from ansys.simai.core.data.post_processings import GlobalCoefficients, VolumeVTU
-from ansys.simai.core.errors import ConnectionError, InvalidConfigurationError, ProcessingError
+from ansys.simai.core.errors import (
+    ConnectionError,
+    InvalidConfigurationError,
+    ProcessingError,
+    RateLimitError,
+)
 from ansys.simai.core.utils.auth import TOKEN_REFRESH_BUFFER, _AuthTokensRetriever
 from ansys.simai.core.utils.configuration import ClientConfig
 
@@ -121,6 +126,56 @@ def test_api_client_sse_endpoint_wrong_organization(httpx_mock):
                 _disable_authentication=True,
             )
         )
+
+
+def test_api_client_sse_endpoint_rate_limited(httpx_mock):
+    """WHEN ApiClient is created, if SSE endpoint returns 429
+    THEN a RateLimitError is raised with the server's error message
+    """
+    httpx_mock.add_response(
+        method="GET",
+        url="https://test.test/sessions/events",
+        status_code=429,
+        text="Too many connections, please try again later.",
+        is_reusable=True,
+    )
+    with pytest.raises(RateLimitError, match="Too many connections, please try again later."):
+        ApiClient(
+            ClientConfig(
+                organization="toto",
+                url="https://test.test",
+                _disable_authentication=True,
+            )
+        )
+
+
+def test_sse_rate_limited_on_reconnection_is_reported(httpx_mock):
+    """WHEN the SSE connection is lost and the reconnection is rate limited
+    THEN the RateLimitError is reported with the server's message
+    """
+    reconnect = Event()
+
+    def first_stream():
+        assert reconnect.wait(5)
+        yield b":end\n\n"
+
+    url = "https://test.test/sessions/events"
+    httpx_mock.add_response(
+        url=url,
+        headers={"Content-Type": "text/event-stream"},
+        stream=IteratorStream(first_stream()),
+    )
+    httpx_mock.add_response(url=url, status_code=429, text="Too many connections", is_reusable=True)
+    api = ApiClient(
+        ClientConfig(url="https://test.test", organization="toto", _disable_authentication=True)
+    )
+    try:
+        reconnect.set()
+        api._sse_worker.thread.join(timeout=3)
+        with pytest.raises(RateLimitError, match="Too many connections"):
+            api.check_for_sse_error()
+    finally:
+        api.close()
 
 
 def test_wait_non_blocking_for_non_loading_items(simai_client, httpx_mock):

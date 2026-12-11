@@ -59,6 +59,10 @@ class ConnectionError(SimAIError, httpx.RequestError):
     """Could not communicate with the server."""
 
 
+class RateLimitError(ConnectionError):
+    """The server rejected the request because too many requests were made (HTTP 429)."""
+
+
 class ConfigurationError(SimAIError):
     """Client could not be configured properly."""
 

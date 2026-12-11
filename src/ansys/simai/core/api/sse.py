@@ -25,6 +25,7 @@ import logging
 import socket
 import threading
 import weakref
+from http import HTTPStatus
 from threading import Event, Lock, Thread
 from typing import Optional
 
@@ -32,7 +33,7 @@ import httpx
 from httpx_sse import ServerSentEvent, connect_sse
 
 from ansys.simai.core.api.mixin import ApiClientMixin, _close_session
-from ansys.simai.core.errors import ApiClientError, ConnectionError
+from ansys.simai.core.errors import ApiClientError, ConnectionError, RateLimitError
 from ansys.simai.core.utils.configuration import ClientConfig
 
 logger = logging.getLogger(__name__)
@@ -122,8 +123,11 @@ class _SSEWorker:
                     if not self._stopped.is_set():
                         logger.info(f"SSE connection lost (incomplete response): {e}")
                 except httpx.HTTPError as e:
-                    if isinstance(e, httpx.HTTPStatusError) and e.response.status_code == 403:
-                        raise ConnectionError(e.response.text) from e
+                    if isinstance(e, httpx.HTTPStatusError):
+                        if e.response.status_code == HTTPStatus.TOO_MANY_REQUESTS:
+                            raise RateLimitError(e.response.text) from e
+                        if e.response.status_code == HTTPStatus.FORBIDDEN:
+                            raise ConnectionError(e.response.text) from e
                     raise ConnectionError("Impossible to connect to event's endpoint.") from e
                 except Exception as e:
                     raise ApiClientError("Unhandled exception in SSE thread") from e
