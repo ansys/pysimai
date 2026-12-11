@@ -34,9 +34,8 @@ dependencies = [
     "filelock>=4.2.1",
     "typing_extensions>=4.12.0",
     "truststore>=0.10.0",
-    "httpx>=0.28.1",
-    "httpx-sse>=0.4.1",
-    "httpx-retries>=0.4.2",
+    "httpx2>=2.5.0",
+    "tenacity>=8.2.0",
     "pyjwt>=2.4.0"
 ]
 
@@ -63,7 +62,7 @@ tests = [
     "pytest-cov>=4.1.0",
     "pytest-asyncio>=0.21.0",
     "pytest-mock>=3.6.1",
-    "pytest-httpx>=0.35.0",
+    "httpx2-pytest>=1.0.0",
     "coverage[toml]>=7.0",
     "pyjwt>=2.4.0"
 ]

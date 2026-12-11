@@ -37,8 +37,8 @@ SUCCESSFUL_PROJECTION = {
 }
 
 
-def _mock_geometry(httpx_mock, state="successful"):
-    httpx_mock.add_response(
+def _mock_geometry(httpx2_mock, state="successful"):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/geometries/geom-1",
         json={"id": "geom-1", "name": "my_geometry.vtp", "state": state},
@@ -46,8 +46,8 @@ def _mock_geometry(httpx_mock, state="successful"):
     )
 
 
-def test_run_geomai_projection(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_run_geomai_projection(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="POST",
         url="https://test.test/geomai/workspaces/ws-1/projections",
         json=SUCCESSFUL_PROJECTION,
@@ -60,12 +60,12 @@ def test_run_geomai_projection(simai_client, httpx_mock):
     assert projection.geometry_id == "geom-1"
     assert projection.workspace_id == "ws-1"
     assert projection.get_latent_parameters() == [0.1, 0.2, 0.3, 0.4]
-    assert json.loads(httpx_mock.get_requests()[0].content) == {"geometry": "geom-1"}
+    assert json.loads(httpx2_mock.get_requests()[0].content) == {"geometry": "geom-1"}
 
 
-def test_run_geomai_projection_from_geometry(simai_client, httpx_mock):
-    _mock_geometry(httpx_mock)
-    httpx_mock.add_response(
+def test_run_geomai_projection_from_geometry(simai_client, httpx2_mock):
+    _mock_geometry(httpx2_mock)
+    httpx2_mock.add_response(
         method="POST",
         url="https://test.test/geomai/workspaces/ws-1/projections",
         json=SUCCESSFUL_PROJECTION,
@@ -76,11 +76,11 @@ def test_run_geomai_projection_from_geometry(simai_client, httpx_mock):
     projection = geometry.run_projection("ws-1")
 
     assert projection.id == "proj-123"
-    assert json.loads(httpx_mock.get_requests()[-1].content) == {"geometry": "geom-1"}
+    assert json.loads(httpx2_mock.get_requests()[-1].content) == {"geometry": "geom-1"}
 
 
-def test_list_geomai_projections(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_list_geomai_projections(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/workspaces/ws-1/projections",
         json=[SUCCESSFUL_PROJECTION],
@@ -90,8 +90,8 @@ def test_list_geomai_projections(simai_client, httpx_mock):
     assert [projection.id for projection in projections] == ["proj-123"]
 
 
-def test_list_geomai_projections_for_a_geometry(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_list_geomai_projections_for_a_geometry(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/workspaces/ws-1/projections?geometry=geom-1",
         json=[SUCCESSFUL_PROJECTION],
@@ -101,9 +101,9 @@ def test_list_geomai_projections_for_a_geometry(simai_client, httpx_mock):
     assert [projection.id for projection in projections] == ["proj-123"]
 
 
-def test_get_geomai_geometry_projection(simai_client, httpx_mock):
-    _mock_geometry(httpx_mock)
-    httpx_mock.add_response(
+def test_get_geomai_geometry_projection(simai_client, httpx2_mock):
+    _mock_geometry(httpx2_mock)
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/workspaces/ws-1/projections?geometry=geom-1",
         json=[SUCCESSFUL_PROJECTION],
@@ -113,9 +113,9 @@ def test_get_geomai_geometry_projection(simai_client, httpx_mock):
     assert geometry.get_projection("ws-1").id == "proj-123"
 
 
-def test_get_geomai_geometry_projection_none(simai_client, httpx_mock):
-    _mock_geometry(httpx_mock)
-    httpx_mock.add_response(
+def test_get_geomai_geometry_projection_none(simai_client, httpx2_mock):
+    _mock_geometry(httpx2_mock)
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/workspaces/ws-1/projections?geometry=geom-1",
         json=[],
@@ -125,8 +125,8 @@ def test_get_geomai_geometry_projection_none(simai_client, httpx_mock):
     assert geometry.get_projection("ws-1") is None
 
 
-def test_get_geomai_projection(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_get_geomai_projection(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/projections/proj-123",
         json=SUCCESSFUL_PROJECTION,
@@ -136,8 +136,8 @@ def test_get_geomai_projection(simai_client, httpx_mock):
     assert projection.get_latent_parameters() == [0.1, 0.2, 0.3, 0.4]
 
 
-def test_geomai_projection_get_latent_parameters(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_geomai_projection_get_latent_parameters(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/projections/proj-123",
         json=SUCCESSFUL_PROJECTION,
@@ -150,8 +150,8 @@ def test_geomai_projection_get_latent_parameters(simai_client, httpx_mock):
         projection.get_latent_parameters(n=5)
 
 
-def test_geomai_projection_failure(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_geomai_projection_failure(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/projections/proj-123",
         json={
@@ -172,8 +172,8 @@ def test_geomai_projection_failure(simai_client, httpx_mock):
         projection.wait()
 
 
-def test_delete_geomai_projection(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_delete_geomai_projection(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/geomai/projections/proj-123",
         json=SUCCESSFUL_PROJECTION,
@@ -182,7 +182,7 @@ def test_delete_geomai_projection(simai_client, httpx_mock):
     projection = simai_client.geomai.projections.get("proj-123")
     assert "proj-123" in simai_client.geomai.projections._registry
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="DELETE",
         url="https://test.test/geomai/projections/proj-123",
         status_code=204,

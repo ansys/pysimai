@@ -28,8 +28,7 @@ import weakref
 from threading import Event, Lock, Thread
 from typing import Optional
 
-import httpx
-from httpx_sse import ServerSentEvent, connect_sse
+import httpx2
 
 from ansys.simai.core.api.mixin import ApiClientMixin, _close_session
 from ansys.simai.core.errors import ApiClientError, ConnectionError
@@ -45,7 +44,7 @@ class _SSEWorker:
 
     def __init__(
         self,
-        session: httpx.Client,
+        session: httpx2.Client,
         url: str,
         api_ref: "weakref.ref[SSEMixin]",
         stop_after_first_event: bool = False,
@@ -56,7 +55,7 @@ class _SSEWorker:
         self._stop_after_first_event = stop_after_first_event
         self._stopped = Event()
         self._lock = Lock()
-        self._response: Optional[httpx.Response] = None
+        self._response: Optional[httpx2.Response] = None
         self.started = Event()
         # Not the exception itself: its traceback would pin the client.
         self.error: Optional[tuple[type[Exception], str]] = None
@@ -83,7 +82,7 @@ class _SSEWorker:
             if self.thread.is_alive():
                 raise TimeoutError("The SSE listener did not stop in time.")
 
-    def _dispatch(self, sse: ServerSentEvent) -> bool:
+    def _dispatch(self, sse: httpx2.ServerSentEvent) -> bool:
         # Separate frame so the client isn't referenced while blocking on the next read.
         api = self._api_ref()
         if api is not None:
@@ -99,30 +98,29 @@ class _SSEWorker:
                 if last_event_id:
                     headers["Last-Event-ID"] = last_event_id
                 try:
-                    with connect_sse(
-                        self._session, "GET", self._url, headers=headers, timeout=15
-                    ) as event_source:
+                    with self._session.sse(self._url, headers=headers, timeout=15) as event_source:
                         with self._lock:
                             if self._stopped.is_set():
                                 return
                             self._response = event_source.response
                         _raise_for_status(event_source.response)
+                        # Validate before signaling readiness, without waiting for the first event.
                         event_source._check_content_type()
                         self.started.set()
 
-                        for sse in event_source.iter_sse():
+                        for sse in event_source:
                             last_event_id = sse.id
                             reconnection_delay = (sse.retry or 1000) / 1000
                             if not self._dispatch(sse) or self._stop_after_first_event:
                                 return
-                except httpx.ReadError as e:
+                except httpx2.ReadError as e:
                     if not self._stopped.is_set():
                         logger.info(f"SSE disconnection: {e}")
-                except httpx.RemoteProtocolError as e:
+                except httpx2.RemoteProtocolError as e:
                     if not self._stopped.is_set():
                         logger.info(f"SSE connection lost (incomplete response): {e}")
-                except httpx.HTTPError as e:
-                    if isinstance(e, httpx.HTTPStatusError) and e.response.status_code == 403:
+                except httpx2.HTTPError as e:
+                    if isinstance(e, httpx2.HTTPStatusError) and e.response.status_code == 403:
                         raise ConnectionError(e.response.text) from e
                     raise ConnectionError("Impossible to connect to event's endpoint.") from e
                 except Exception as e:
@@ -137,7 +135,7 @@ class _SSEWorker:
             self.started.set()
 
 
-def _close_sse_and_session(worker: _SSEWorker, session: httpx.Client) -> None:
+def _close_sse_and_session(worker: _SSEWorker, session: httpx2.Client) -> None:
     try:
         worker.stop()
     finally:
@@ -195,7 +193,7 @@ class SSEMixin(ApiClientMixin):
             error_type, message = self._sse_worker.error
             raise error_type(message)
 
-    def _handle_sse_event(self, event: ServerSentEvent):
+    def _handle_sse_event(self, event: httpx2.ServerSentEvent):
         try:
             if not event.data:
                 # often a message has an empty data: ignore it
@@ -272,13 +270,13 @@ class SSEMixin(ApiClientMixin):
         return self.build_full_url_for_endpoint(SSE_ENDPOINT)
 
 
-def _raise_for_status(resp: httpx.Response):
+def _raise_for_status(resp: httpx2.Response):
     """Wrapper for Response.raise_for_status().
 
     Reads the stream on error so err.response.text is loaded.
     """
     try:
         resp.raise_for_status()
-    except httpx.HTTPStatusError:
+    except httpx2.HTTPStatusError:
         resp.read()
         raise

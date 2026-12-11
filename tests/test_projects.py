@@ -35,15 +35,15 @@ if TYPE_CHECKING:
     from ansys.simai.core.data.projects import Project
 
 
-def test_project_rename(simai_client, httpx_mock):
+def test_project_rename(simai_client, httpx2_mock):
     project: Project = simai_client._project_directory._model_from({"id": "0011", "name": "riri"})
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="PATCH",
         url="https://test.test/projects/0011",
         status_code=204,
     )
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/projects/0011",
         json={"id": "0011", "name": "fifi"},
@@ -54,10 +54,10 @@ def test_project_rename(simai_client, httpx_mock):
     assert project.name == "fifi"
 
 
-def test_project_list_training_data(simai_client, httpx_mock):
+def test_project_list_training_data(simai_client, httpx2_mock):
     project: Project = simai_client._project_directory._model_from({"id": "0011", "name": "riri"})
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         is_reusable=True,
         method="GET",
         url="https://test.test/projects/0011/data",
@@ -66,7 +66,7 @@ def test_project_list_training_data(simai_client, httpx_mock):
         status_code=200,
     )
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         is_reusable=True,
         method="GET",
         url="https://test.test/projects/0011/data?last_id=first",
@@ -82,8 +82,8 @@ def test_project_list_training_data(simai_client, httpx_mock):
     assert [data.id for data in tds] == ["first", "second"]
 
 
-def test_project_iter(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_project_iter(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/projects",
         headers={"X-Pagination": json.dumps({"total": 999})},
@@ -100,8 +100,8 @@ def test_project_iter(simai_client, httpx_mock):
     assert len(project_iter) == 998
 
 
-def test_project_list(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_project_list(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         is_reusable=True,
         method="GET",
         url="https://test.test/projects",
@@ -109,7 +109,7 @@ def test_project_list(simai_client, httpx_mock):
         json=[{"id": "one", "name": "Project One"}],
         status_code=200,
     )
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         is_reusable=True,
         method="GET",
         url="https://test.test/projects?last_id=one",
@@ -123,18 +123,18 @@ def test_project_list(simai_client, httpx_mock):
     assert [project.id for project in projects] == ["one", "two"]
 
 
-def test_project_sample(simai_client, httpx_mock):
+def test_project_sample(simai_client, httpx2_mock):
     raw_td = {"id": "28-06-1712", "name": "jean-jacques rousseau"}
     raw_project = {"id": "xX007Xx", "name": "fifi", "sample": None}
 
     project: Project = simai_client._project_directory._model_from(raw_project)
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="PUT",
         url=f"https://test.test/projects/{project.id}/sample",
         status_code=200,
     )
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/projects/{project.id}",
         json={**raw_project, "sample": raw_td},
@@ -154,13 +154,13 @@ def test_project_sample(simai_client, httpx_mock):
         (400, None, ApiClientError),
     ],
 )
-def test_is_trainable(simai_client, status_code, response_body, error_type, httpx_mock):
+def test_is_trainable(simai_client, status_code, response_body, error_type, httpx2_mock):
     """Test is_trainable method according to is_trainable parameter and the response status code."""
     raw_project = {"id": "xX007Xx", "name": "fifi", "sample": None}
 
     project: Project = simai_client._project_directory._model_from(raw_project)
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/projects/{project.id}/trainable",
         status_code=status_code,
@@ -319,12 +319,12 @@ def test_process_gc_formula_with_no_sample(simai_client):
         project.process_gc_formula("max(Pressure)")
 
 
-def test_process_gc_formula_without_cache(simai_client, delayed_events, httpx_mock):
+def test_process_gc_formula_without_cache(simai_client, delayed_events, httpx2_mock):
     gc_formula = "max(Pressure)"
     compute_result = 0.25478328
     raw_project = {"id": "xX007Xx", "name": "fifi", "sample": SAMPLE_RAW}
     project: Project = simai_client._project_directory._model_from(raw_project)
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="POST",
         url=f"https://test.test/projects/{project.id}/process-formula",
         status_code=204,
@@ -360,10 +360,10 @@ def test_process_gc_formula_without_cache(simai_client, delayed_events, httpx_mo
     assert result == compute_result
 
 
-def test_process_gc_formula_with_cache(simai_client, httpx_mock):
+def test_process_gc_formula_with_cache(simai_client, httpx2_mock):
     raw_project = {"id": "xX007Xx", "name": "fifi", "sample": SAMPLE_RAW}
     project: Project = simai_client._project_directory._model_from(raw_project)
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="POST",
         url=f"https://test.test/projects/{project.id}/process-formula",
         status_code=200,
@@ -379,7 +379,7 @@ def test_process_gc_formula_with_cache(simai_client, httpx_mock):
     assert result == 0.25478328
 
 
-def test_cancel_build_for_specified_project_id(simai_client, httpx_mock):
+def test_cancel_build_for_specified_project_id(simai_client, httpx2_mock):
     """WHEN I call projects.cancel_build() for a specified project id
     THEN it returns None if there is an build in progress
     AND raises a ProcessingError otherwise
@@ -387,14 +387,14 @@ def test_cancel_build_for_specified_project_id(simai_client, httpx_mock):
 
     project = simai_client.projects._model_from({"id": "e45y123", "name": "proj"})
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/projects/{project.id}",
         json={"id": "e45y123", "is_being_trained": True},
         status_code=200,
     )
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="POST",
         url=f"https://test.test/projects/{project.id}/cancel-training",
         json={"id": "e45y123", "is_being_trained": False},
@@ -403,7 +403,7 @@ def test_cancel_build_for_specified_project_id(simai_client, httpx_mock):
 
     simai_client.projects.cancel_build(project.id)
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/projects/{project.id}",
         json={"id": "e45y123", "is_being_trained": False},
@@ -415,21 +415,21 @@ def test_cancel_build_for_specified_project_id(simai_client, httpx_mock):
         assert "No build pending for this project" in excinfo.value
 
 
-def test_cancel_active_build_from_project(simai_client, httpx_mock):
+def test_cancel_active_build_from_project(simai_client, httpx2_mock):
     """WHEN I call cancel_build() from a project with an active build
     THEN returns None
     """
 
     project = simai_client.projects._model_from({"id": "e45y123", "name": "proj"})
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/projects/{project.id}",
         json={"id": "e45y123", "is_being_trained": True},
         status_code=200,
     )
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="POST",
         url=f"https://test.test/projects/{project.id}/cancel-training",
         json={"id": "e45y123"},
@@ -437,17 +437,17 @@ def test_cancel_active_build_from_project(simai_client, httpx_mock):
     )
 
     project.cancel_build()
-    assert len(httpx_mock.get_requests()) == 2
+    assert len(httpx2_mock.get_requests()) == 2
 
 
-def test_cancel_inactive_build_from_project(simai_client, httpx_mock):
+def test_cancel_inactive_build_from_project(simai_client, httpx2_mock):
     """WHEN I call cancel_build() from a project with an inactive build
     THEN it raises a ProcessingError
     """
 
     project = simai_client.projects._model_from({"id": "e45y123", "name": "proj"})
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/projects/{project.id}",
         json={"id": "e45y123", "is_being_trained": False},
@@ -457,13 +457,13 @@ def test_cancel_inactive_build_from_project(simai_client, httpx_mock):
     with pytest.raises(ProcessingError) as excinfo:
         project.cancel_build()
         assert "No build pending for this project" in excinfo.value
-    assert len(httpx_mock.get_requests()) == 1
+    assert len(httpx2_mock.get_requests()) == 1
 
 
-def test_project_list_workspaces(simai_client, httpx_mock):
+def test_project_list_workspaces(simai_client, httpx2_mock):
     project = simai_client.projects._model_from({"id": "0011", "name": "riri"})
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/projects/{project.id}/workspaces",
         json=[{"id": "ws01", "name": "Workspace01"}, {"id": "ws02", "name": "Workspace02"}],
@@ -477,10 +477,10 @@ def test_project_list_workspaces(simai_client, httpx_mock):
     assert workspaces[1].id == "ws02"
 
 
-def test_project_list_models(simai_client, httpx_mock):
+def test_project_list_models(simai_client, httpx2_mock):
     project = simai_client.projects._model_from({"id": "0011", "name": "riri"})
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/projects/{project.id}/models",
         json=[{"id": "model01", "name": "Model01"}, {"id": "model02", "name": "Model02"}],
@@ -494,7 +494,7 @@ def test_project_list_models(simai_client, httpx_mock):
     assert models[1].id == "model02"
 
 
-def test_project_list_created_by_me(simai_client, httpx_mock):
+def test_project_list_created_by_me(simai_client, httpx2_mock):
     user_uuid = "user123-abc"
     simai_client._api._session.auth._user_uuid = user_uuid
 
@@ -505,7 +505,7 @@ def test_project_list_created_by_me(simai_client, httpx_mock):
 
     raw_filters = [{"field": "created_by", "operator": "EQ", "value": user_uuid}]
     query = urlencode([("filter[]", json.dumps(f, separators=(",", ":"))) for f in raw_filters])
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/projects?{query}",
         json=raw_projects,
@@ -516,7 +516,7 @@ def test_project_list_created_by_me(simai_client, httpx_mock):
     assert [project.id for project in projects] == ["abc123", "123abc"]
 
 
-def test_project_get_last_workspace(simai_client, httpx_mock):
+def test_project_get_last_workspace(simai_client, httpx2_mock):
     project = simai_client.projects._model_from({"id": "0011", "name": "riri"})
     expected_query = urlencode(
         [
@@ -537,7 +537,7 @@ def test_project_get_last_workspace(simai_client, httpx_mock):
             ("page_size", 1),
         ]
     )
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/workspaces/?{expected_query}",
         json=[{"id": "ws01", "name": "Workspace01"}],
@@ -550,7 +550,7 @@ def test_project_get_last_workspace(simai_client, httpx_mock):
     assert workspace.id == "ws01"
 
 
-def test_project_get_last_workspace_empty_returns_none(simai_client, httpx_mock):
+def test_project_get_last_workspace_empty_returns_none(simai_client, httpx2_mock):
     project = simai_client.projects._model_from({"id": "0011", "name": "riri"})
     expected_query = urlencode(
         [
@@ -571,7 +571,7 @@ def test_project_get_last_workspace_empty_returns_none(simai_client, httpx_mock)
             ("page_size", 1),
         ]
     )
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/workspaces/?{expected_query}",
         json=[],
@@ -621,17 +621,17 @@ def test_project_description_get_none(simai_client):
     assert project.description is None
 
 
-def test_project_description_set(simai_client, httpx_mock):
+def test_project_description_set(simai_client, httpx2_mock):
     """WHEN setting a project description
     THEN a PATCH request is made with the description."""
     project = simai_client.projects._model_from({"id": "0011", "name": "riri", "description": None})
 
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="PATCH",
         url="https://test.test/projects/0011",
         status_code=204,
     )
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/projects/0011",
         json={"id": "0011", "name": "riri", "description": "New description"},
@@ -642,10 +642,10 @@ def test_project_description_set(simai_client, httpx_mock):
     assert project.description == "New description"
 
 
-def test_project_create_with_description(simai_client, httpx_mock):
+def test_project_create_with_description(simai_client, httpx2_mock):
     """WHEN creating a project with a description
     THEN the description is sent in the request."""
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="POST",
         url="https://test.test/projects",
         json={"id": "0011", "name": "my_project", "description": "My project description"},
@@ -658,13 +658,13 @@ def test_project_create_with_description(simai_client, httpx_mock):
     assert project.description == "My project description"
 
 
-def test_process_gc_formula_sends_latest_variables(simai_client, httpx_mock):
+def test_process_gc_formula_sends_latest_variables(simai_client, httpx2_mock):
     """WHEN the same formula is processed twice with different variables
     THEN the second request is built from the second set of variables."""
     raw_project = {"id": "xX007Xx", "name": "fifi", "sample": SAMPLE_RAW}
     project: Project = simai_client._project_directory._model_from(raw_project)
     for _ in range(2):
-        httpx_mock.add_response(
+        httpx2_mock.add_response(
             method="POST",
             url=f"https://test.test/projects/{project.id}/process-formula",
             status_code=200,
@@ -674,7 +674,7 @@ def test_process_gc_formula_sends_latest_variables(simai_client, httpx_mock):
     project.process_gc_formula("max(Pressure)", ["Vx"], ["Pressure"])
     project.process_gc_formula("max(Pressure)", [], ["TurbulentViscosity"])
 
-    payload = json.loads(httpx_mock.get_requests()[-1].content)
+    payload = json.loads(httpx2_mock.get_requests()[-1].content)
     assert payload["bc_list"] == []
     assert [fd["name"] for fd in payload["surface_field_list"]] == ["TurbulentViscosity"]
 
@@ -685,12 +685,12 @@ def test_project_starred_property(simai_client):
     assert project.starred is True
 
 
-def test_project_list_starred(simai_client, httpx_mock):
+def test_project_list_starred(simai_client, httpx2_mock):
     raw_projects = [
         {"id": "abc123", "name": "Starred one", "starred": True},
         {"id": "123abc", "name": "Starred two", "starred": True},
     ]
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/projects/starred?",
         json=raw_projects,
@@ -703,10 +703,10 @@ def test_project_list_starred(simai_client, httpx_mock):
     assert all(project.starred for project in projects)
 
 
-def test_project_list_starred_with_filters(simai_client, httpx_mock):
+def test_project_list_starred_with_filters(simai_client, httpx2_mock):
     raw_filters = [{"field": "name", "operator": "EQ", "value": "Starred one"}]
     query = urlencode([("filter[]", json.dumps(f, separators=(",", ":"))) for f in raw_filters])
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/projects/starred?{query}",
         json=[{"id": "abc123", "name": "Starred one", "starred": True}],
@@ -718,13 +718,13 @@ def test_project_list_starred_with_filters(simai_client, httpx_mock):
     assert [project.id for project in projects] == ["abc123"]
 
 
-def test_project_list_starred_created_by_me(simai_client, httpx_mock):
+def test_project_list_starred_created_by_me(simai_client, httpx2_mock):
     user_uuid = "user123-abc"
     simai_client._api._session.auth._user_uuid = user_uuid
 
     raw_filters = [{"field": "created_by", "operator": "EQ", "value": user_uuid}]
     query = urlencode([("filter[]", json.dumps(f, separators=(",", ":"))) for f in raw_filters])
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url=f"https://test.test/projects/starred?{query}",
         json=[{"id": "abc123", "name": "Starred mine", "starred": True}],
@@ -736,8 +736,8 @@ def test_project_list_starred_created_by_me(simai_client, httpx_mock):
     assert [project.id for project in projects] == ["abc123"]
 
 
-def test_project_iter_starred(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_project_iter_starred(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/projects/starred?",
         headers={"X-Pagination": json.dumps({"total": 999})},
@@ -752,11 +752,11 @@ def test_project_iter_starred(simai_client, httpx_mock):
     assert len(project_iter) == 998
 
 
-def test_project_star(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_project_star(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="PUT", url="https://test.test/projects/0011/starred", status_code=204
     )
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/projects/0011",
         json={"id": "0011", "name": "riri", "starred": True},
@@ -769,11 +769,11 @@ def test_project_star(simai_client, httpx_mock):
     assert project.starred is True
 
 
-def test_project_unstar(simai_client, httpx_mock):
-    httpx_mock.add_response(
+def test_project_unstar(simai_client, httpx2_mock):
+    httpx2_mock.add_response(
         method="DELETE", url="https://test.test/projects/0011/starred", status_code=204
     )
-    httpx_mock.add_response(
+    httpx2_mock.add_response(
         method="GET",
         url="https://test.test/projects/0011",
         json={"id": "0011", "name": "riri", "starred": False},
