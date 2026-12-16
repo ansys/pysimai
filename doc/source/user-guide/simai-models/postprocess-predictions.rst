@@ -180,10 +180,10 @@ List and delete postprocessings
 class, such as :class:`~ansys.simai.core.data.post_processings.SurfaceVTP`, to list one type only.
 Call ``delete()`` on a postprocessing to delete it and its result data.
 
-Expected result when you run postprocessings on a SimAI model prediction
-------------------------------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The complete script prints one line per global coefficient, with its name and value, then
+It prints one line per global coefficient, with its name and value, then
 ``Files downloaded``. The folder now holds ``global_coefficients.xlsx`` and
 ``prediction_surface.vtp``.
 

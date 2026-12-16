@@ -28,12 +28,6 @@ Deprecated features
      - Replacement
      - Applies to
      - Deprecated since
-   * - ``build_on_top`` parameter and attribute of
-       :class:`~ansys.simai.core.data.model_configuration.ModelConfiguration`
-     - None. Build a new model with
-       :meth:`~ansys.simai.core.data.models.ModelDirectory.build`.
-     - SimAI models
-     - 0.3.6
    * - ``boundary_conditions`` parameters of
        :class:`~ansys.simai.core.data.model_configuration.ModelConfiguration`,
        :class:`~ansys.simai.core.data.model_configuration.ModelInput`,
@@ -113,6 +107,12 @@ in a future release.
      - Removal in a future release. No replacement is stated for the legacy classes.
      - SimAI models
      - 0.4.6
+   * - ``build_on_top`` parameter and attribute of
+       :class:`~ansys.simai.core.data.model_configuration.ModelConfiguration`
+     - PySimAI keeps this feature for now. The web app no longer offers it. To build a model, use
+       :meth:`~ansys.simai.core.data.models.ModelDirectory.build`.
+     - SimAI models
+     - 0.3.6
    * - :meth:`GeomAIPredictionDirectory.sample() <ansys.simai.core.data.geomai.predictions.GeomAIPredictionDirectory.sample>`
      - Beta feature, likely to be recast or retired by December 2026. Don't use it in a
        production workflow.

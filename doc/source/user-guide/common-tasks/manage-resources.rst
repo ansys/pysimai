@@ -14,7 +14,7 @@ model.
 
 .. warning::
 
-   Deletion is permanent. PySimAI doesn't ask for confirmation, and you can't restore a deleted
+   Deletion is permanent. PySimAI doesn't ask for confirmation, and you cannot restore a deleted
    object. Training data is shared by all the users and projects of your organization, so
    deleting a training data point removes it for everyone.
 
@@ -43,7 +43,7 @@ deletes one geometry with its predictions:
     for geometry in workspace.list_geometries():
         print(f"{geometry.name}: {len(geometry.list_predictions())} predictions")
 
-    # Delete resources: a geometry, with its predictions and postprocessings
+    # Delete resources: a geometry, with its associated predictions and postprocessings
     geometry = simai_client.geometries.get(name="<your_geometry_name>", workspace=workspace)
     geometry.delete()
 
@@ -178,7 +178,7 @@ check that it's the right one, then delete it:
     print(f"Deleting workspace {workspace.name} ({workspace.id})")
     workspace.delete()
 
-Deleting a SimAI model geometry also deletes its predictions and postprocessings.
+Deleting a SimAI model geometry also deletes its associated predictions and postprocessings.
 
 Remove training data from a project without deleting it
 -------------------------------------------------------
@@ -201,10 +201,10 @@ raises :class:`~ansys.simai.core.errors.ApiClientError` if the training data poi
 reference sample of the project, or if the project is being trained. For GeomAI models, use
 :meth:`GeomAITrainingData.remove_from_project() <ansys.simai.core.data.geomai.training_data.GeomAITrainingData.remove_from_project>`.
 
-Expected result when you list, rename, and delete resources
------------------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The complete script prints each project with the names of its workspaces, then each geometry of
+It prints each project with the names of its workspaces, then each geometry of
 the renamed workspace with its number of predictions. The geometry you named no longer exists on
 the server.
 

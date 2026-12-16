@@ -137,10 +137,10 @@ if the processing fails. The reason is in ``failure_reason``.
 An "invalid geometry" failure means that the geometry isn't watertight, isn't manifold, or
 self-penetrates. For how to fix it, see :doc:`/user-guide/geomai-models/prepare-training-data`.
 
-Expected result when you upload training data for a GeomAI model
-----------------------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The script prints a line for each training data point that failed processing, then a summary
+It prints a line for each training data point that failed processing, then a summary
 such as ``Project '<your_project_name>': 24/24 training data ready.``. When all training data is
 ready, you can build a GeomAI model.
 

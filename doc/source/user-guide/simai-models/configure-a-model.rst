@@ -215,10 +215,10 @@ To use it in another project, set its ``project`` attribute:
 
    model_configuration.project = simai_client.projects.get(name="<your_other_project_name>")
 
-Expected result when you configure a SimAI model
-------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The complete script prints the variables of the reference sample, the value of the global
+It prints the variables of the reference sample, the value of the global
 coefficient on the reference sample, and the build preset: ``1_day``.
 
 Errors when you configure a SimAI model

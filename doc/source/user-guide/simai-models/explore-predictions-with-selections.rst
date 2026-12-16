@@ -153,10 +153,10 @@ A ``Range`` includes its ``min`` and ``max`` boundaries. Both are optional: ``Ra
 matches all values greater than or equal to 4. The method raises ``TypeError`` if you apply a
 ``Range`` to non-numerical metadata.
 
-Expected result when you explore many predictions of a SimAI model with selections
-----------------------------------------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The complete script prints the number of points, then ``Global coefficients exported``. The file
+It prints the number of points, then ``Global coefficients exported``. The file
 ``selection_global_coefficients.xlsx`` holds the global coefficients of all the predictions.
 
 Errors when you explore many predictions of a SimAI model with selections

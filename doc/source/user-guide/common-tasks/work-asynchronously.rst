@@ -55,15 +55,39 @@ How PySimAI handles server computations
 ---------------------------------------
 
 PySimAI doesn't use the ``async`` and ``await`` keywords of Python, but most requests return
-before the server finishes its work. Uploading a geometry blocks until the upload ends. Running
-a prediction or a postprocessing returns the new object immediately, before the server computes
-the result. You can then request many computations without waiting for any of them.
+before the server finishes its work. This table shows when each call returns and how to wait for
+the computation:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 45 35
+
+   * - Object
+     - When your call returns
+     - How to wait for the computation
+   * - Training data point
+     - After the upload ends. The server then extracts the data.
+     - ``wait()`` on the training data point
+   * - Geometry
+     - After the upload ends. The server then processes the geometry.
+     - ``wait()`` on the geometry
+   * - Model build
+     - Immediately, before the build ends.
+     - ``wait()`` on the model
+   * - Prediction
+     - Immediately, before the server computes the result.
+     - ``wait()`` on the prediction, or ``SimAIClient.wait()``
+   * - Postprocessing
+     - Immediately, before the server computes the result.
+     - ``wait()`` on the postprocessing, or ``SimAIClient.wait()``
+
+Because a prediction or a postprocessing returns immediately, you can request many computations
+without waiting for any of them.
 
 The client learns that a computation ended through a background event stream (Server-Sent
-Events) that it keeps open for as long as it exists. To release this stream and the HTTP
-connections when your script is done, use the client as a context manager or call
-:meth:`~ansys.simai.core.client.SimAIClient.close`. For details, see
-:doc:`/getting-started/configure-the-client`.
+Events). The client keeps this stream and its HTTP connections open until you close it. When your
+script is done, call :meth:`~ansys.simai.core.client.SimAIClient.close`, or create the client in a
+``with`` statement. For details, see :doc:`/getting-started/configure-the-client`.
 
 Objects that the server computes have these properties:
 
@@ -129,7 +153,7 @@ Wait for all predictions and postprocessings
 
 :meth:`SimAIClient.wait() <ansys.simai.core.client.SimAIClient.wait>` waits for every prediction
 and postprocessing known to the client in the current script. It doesn't wait for training data,
-geometries, or model builds: call ``wait()`` on those objects. If one computation fails,
+geometries, or model builds. For those objects, call their own ``wait()`` method. If one computation fails,
 ``SimAIClient.wait()`` raises its exception. If several computations fail, it raises
 :class:`~ansys.simai.core.errors.MultipleErrors`, whose ``exceptions`` attribute lists the
 errors.
@@ -155,12 +179,12 @@ reads each result right after its request, the requests run one after the other:
             print(prediction.post.global_coefficients().data)
 
 To run many computations in parallel on the server, send all the requests first, then wait, then
-read the results, as in the complete script.
+read the results, as in the script at the start of this page.
 
-Expected result when you wait for objects computed by the server
-----------------------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The complete script prints the global coefficients of each prediction that succeeded, and one
+It prints the global coefficients of each prediction that succeeded, and one
 message for each prediction or postprocessing that failed.
 
 Errors when you wait for objects computed by the server

@@ -224,10 +224,10 @@ Use the Parameter Importance section of the MER to choose how many dimensions ca
 geometric variation for your use case. To start an optimization from an existing design, project
 the design onto the latent space first. See :doc:`/user-guide/geomai-models/interpolate-and-project`.
 
-Expected result when you generate geometries with a GeomAI model
-----------------------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The complete script creates the ``random_geometries`` folder and prints one line for each
+It creates the ``random_geometries`` folder and prints one line for each
 generated geometry, for example ``Saved geometry to random_geometries/random_01_<prediction_id>.vtp``.
 
 Errors when you generate geometries with a GeomAI model

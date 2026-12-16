@@ -145,10 +145,10 @@ training data. It isn't a measure of accuracy:
 
 Both properties block until the prediction is ready.
 
-Expected result when you run a prediction with a SimAI model
-------------------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The complete script prints the expected scalars, then:
+It prints the expected scalars, then:
 
 .. code-block:: text
 

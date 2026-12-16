@@ -289,10 +289,10 @@ The ``show_progress`` parameter prints a progress bar that updates at each itera
 optimization uses it. To follow a server-side optimization, use the ``wait()`` method of the
 returned :class:`~ansys.simai.core.data.optimizations.Optimization` object.
 
-Expected result when you configure a non-parametric optimization of a SimAI model design
-----------------------------------------------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The complete script prints the objective values of the iterations once the optimization ends.
+It prints the objective values of the iterations once the optimization ends.
 
 Errors when you configure a non-parametric optimization of a SimAI model design
 -------------------------------------------------------------------------------

@@ -143,10 +143,10 @@ optimization is still running, ``wait()`` blocks until it ends. The ``iteration_
 gives the raw results of each iteration. To delete an optimization, call
 ``simai_client.optimizations.delete(optimization)``.
 
-Expected result when you optimize a design with a SimAI model
--------------------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The complete script prints the ID of the optimization, the names of the generated geometries, and
+It prints the ID of the optimization, the names of the generated geometries, and
 the list of objective values, one per iteration.
 
 Errors when you optimize a design with a SimAI model

@@ -206,10 +206,10 @@ sensitivity analysis, and parameter studies:
 
 For more information on optimization workflows, see :doc:`/user-guide/geomai-models/generate-geometries`.
 
-Expected result when you interpolate and project geometries with a GeomAI model
--------------------------------------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The interpolation script creates the ``interpolations`` folder and prints one
+It creates the ``interpolations`` folder and prints one
 ``Saved prediction to ...`` line for each of the 11 geometries. The projection script prints the
 number of latent parameters, for example ``Retrieved 512 latent parameters``, and the path of the
 reconstructed geometry.

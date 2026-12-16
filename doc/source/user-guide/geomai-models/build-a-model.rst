@@ -151,10 +151,10 @@ is pending for the project:
    except ProcessingError:
        print("No build pending for this project.")
 
-Expected result when you build a GeomAI model
----------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The complete script prints the number of ready training data, the ID of the GeomAI model, a
+It prints the number of ready training data, the ID of the GeomAI model, a
 progress line every 60 seconds, and then
 ``Model <model_id> trained successfully and is ready to use.`` followed by the name of the new
 workspace. If the build fails, it prints ``Model training failed:`` and the reason.

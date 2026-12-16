@@ -161,10 +161,10 @@ To upload a large dataset faster, run several uploads in parallel processes, wit
 ``SimAIClient`` per process. The gallery example :ref:`ref_multiprocess_upload` shows a complete
 script that also skips the training data points already in the project.
 
-Expected result when you upload the training data of a SimAI model
-------------------------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The complete script prints one line per uploaded folder, then one line per training data point
+It prints one line per uploaded folder, then one line per training data point
 when its processing ends:
 
 .. code-block:: text

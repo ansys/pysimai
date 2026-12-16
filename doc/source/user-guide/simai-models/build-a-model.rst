@@ -167,10 +167,10 @@ directory with the project object or ID:
 Both methods raise :class:`~ansys.simai.core.errors.ProcessingError` with the message
 ``No build pending for this project.`` when the project has no build in progress.
 
-Expected result when you build a SimAI model
---------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The complete script prints the ID of the model, then the end of the build:
+It prints the ID of the model, then the end of the build:
 
 .. code-block:: text
 

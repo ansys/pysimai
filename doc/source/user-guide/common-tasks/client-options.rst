@@ -79,7 +79,9 @@ Control the behavior of the client
 Turn off the check for a newer version
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-To turn off the check, set the ``skip_version_check`` option to ``True`` when you create the
+By default, PySimAI checks whether a newer version of PySimAI exists each time you create a
+client, and logs a message when there is one. To turn off this check, set the
+``skip_version_check`` option to ``True`` when you create the
 client:
 
 .. code-block:: python
