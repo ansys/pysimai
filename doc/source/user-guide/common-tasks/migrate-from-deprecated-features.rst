@@ -109,7 +109,8 @@ in a future release.
      - 0.4.6
    * - ``build_on_top`` parameter and attribute of
        :class:`~ansys.simai.core.data.model_configuration.ModelConfiguration`
-     - PySimAI keeps this feature for now. The web app no longer offers it. To build a model, use
+     - PySimAI keeps this feature for now. The web app stops offering it in January 2027. To build a
+       model, use
        :meth:`~ansys.simai.core.data.models.ModelDirectory.build`.
      - SimAI models
      - 0.3.6
