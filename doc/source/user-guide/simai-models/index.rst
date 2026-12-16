@@ -16,34 +16,46 @@ Python with PySimAI, in the order of the workflow.
 Workflow of a SimAI model
 -------------------------
 
-A SimAI model project goes through four stages. PySimAI covers the second and third stages, which run
-on the Ansys SimAI platform.
+A SimAI model project goes through four stages. PySimAI covers stages 2 and 3, which run on the
+Ansys SimAI platform. The sections below list the pages of this guide for each stage.
 
-#. Prepare the data, outside Ansys SimAI: convert your simulation results to the supported
-   formats and optimize them for upload.
-#. Upload the training data, configure the model, and build it, on the Ansys SimAI platform.
-#. Run predictions on new geometries and generate postprocessings, on the Ansys SimAI platform.
-#. Analyze and validate the results inside or outside the Ansys SimAI platform.
+Stage 1: prepare the data, outside Ansys SimAI
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-In PySimAI, the steps are:
+Convert your simulation results to the supported formats and optimize them for upload.
 
-#. :doc:`Prepare the training data </user-guide/simai-models/prepare-training-data>`: one simulation folder
-   per simulation case, with a surface file, plus a volume file and a scalar file when needed.
-#. :doc:`Upload the training data </user-guide/simai-models/upload-training-data>` to your organization and
-   add it to a project.
-#. :doc:`Assign the training data points to subsets </user-guide/simai-models/assign-subsets>`, if you don't
-   want the default random split between the training subset and the test subset.
-#. :doc:`Configure the SimAI model </user-guide/simai-models/configure-a-model>`: model inputs, model outputs,
-   global coefficients, domain of analysis, and build setting.
-#. :doc:`Build the SimAI model </user-guide/simai-models/build-a-model>` and follow the model build.
-#. :doc:`Evaluate the SimAI model </user-guide/simai-models/evaluate-a-model>` with its Model Evaluation Report.
-#. :doc:`Run predictions </user-guide/simai-models/run-predictions>` on new geometries in the workspace of the
+1. :doc:`Prepare the training data </user-guide/simai-models/prepare-training-data>`: one simulation
+   folder per simulation case, with a surface file and optional volume and scalar files.
+
+Stage 2: upload the training data, configure the model, and build it, on the Ansys SimAI platform
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+2. :doc:`Upload the training data </user-guide/simai-models/upload-training-data>` to your
+   organization and add it to a project.
+3. :doc:`Assign the training data points to subsets </user-guide/simai-models/assign-subsets>`: the
+   default random split between the training and test subsets can be overridden if required.
+4. :doc:`Configure the SimAI model </user-guide/simai-models/configure-a-model>`: model inputs, model
+   outputs, postprocessing inputs, global coefficients, domain of analysis, and build setting.
+5. :doc:`Build the SimAI model </user-guide/simai-models/build-a-model>` and follow the model build.
+
+Stage 3: run predictions and generate postprocessings, on the Ansys SimAI platform
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+6. :doc:`Run predictions </user-guide/simai-models/run-predictions>` in a workspace of the built
+   SimAI model: upload new geometries that have no simulation results, and run predictions with the
    SimAI model.
-#. :doc:`Run postprocessings </user-guide/simai-models/postprocess-predictions>` on the predictions to get
-   global coefficients and field files.
-#. :doc:`Explore many predictions at once </user-guide/simai-models/explore-predictions-with-selections>`
+7. :doc:`Run postprocessings </user-guide/simai-models/postprocess-predictions>` on the predictions
+   to get global coefficient values, surface files, or volume files.
+8. :doc:`Explore many predictions at once </user-guide/simai-models/explore-predictions-with-selections>`
    with selections.
-#. :doc:`Optimize a design </user-guide/simai-models/optimization-overview>` with non-parametric optimization.
+9. :doc:`Optimize a design </user-guide/simai-models/optimization-overview>` with non-parametric
+   optimization.
+
+Stage 4: analyze and validate the results, on the platform or outside it
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+10. :doc:`Evaluate the SimAI model </user-guide/simai-models/evaluate-a-model>` by reading its Model
+    Evaluation Report.
 
 Before you start
 ----------------
@@ -52,8 +64,9 @@ Install PySimAI and configure the client first. For more information, see
 :doc:`/getting-started/index`. Tasks that apply to both types of AI model, such as waiting for
 results, are in :doc:`/user-guide/common-tasks/index`.
 
-The gallery has runnable scripts for the main steps: :ref:`ref_basic_create_project_upload_data`,
-:ref:`ref_basic_build_model`, and :ref:`ref_basic_run_predictions`.
+The :ref:`Examples <ref_examples>` section has runnable scripts for the main steps:
+:ref:`ref_basic_create_project_upload_data`, :ref:`ref_basic_build_model`, and
+:ref:`ref_basic_run_predictions`.
 
 .. toctree::
    :maxdepth: 2

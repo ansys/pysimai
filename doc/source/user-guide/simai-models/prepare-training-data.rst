@@ -7,15 +7,19 @@ Prepare the training data of a SimAI model
 
 **Applies to:** SimAI models
 
-Before you upload training data with PySimAI, put the files of each simulation case in its
-own simulation folder. After upload, each simulation folder becomes one training data point,
-represented in PySimAI by a :class:`~ansys.simai.core.data.training_data.TrainingData` object.
+Training data must follow a specific format and folder organization. Before you upload the data
+to the platform, put each simulation case in its own simulation folder, and name the files as
+this page describes.
+
+After upload, each simulation folder becomes one training data point, represented in PySimAI by a
+:class:`~ansys.simai.core.data.training_data.TrainingData` object.
 
 Structure of a simulation folder
 --------------------------------
 
-A simulation folder holds the files of one simulation case. The roles of the files are the
-surface, the volume, and the scalars. Each role appears at most once in a simulation folder.
+A simulation folder holds the files of one simulation case. Each type of file appears at most
+once in a simulation folder.
+
 The table lists the accepted formats of each file.
 
 .. list-table::
@@ -31,7 +35,7 @@ The table lists the accepted formats of each file.
      - Yes
      - The geometry and the surface fields. The filename contains ``surface``.
    * - Volume file
-     - ``.vtu`` or ``.vtp``
+     - ``.vtu`` for a mesh, or ``.vtp`` for a point cloud
      - No
      - The volume fields. Add it only if the SimAI model must predict volume fields.
        The filename contains ``volume``.
@@ -58,8 +62,8 @@ Example of a dataset with two simulation folders:
 Content of a scalar file
 ------------------------
 
-The scalar file lists the scalars of one simulation case, such as an inlet velocity or a
-fluid temperature. Each scalar is a name and a value, with no unit:
+The scalar file lists the scalars associated to one simulation case, such as an inlet velocity or
+a fluid temperature. Each scalar is a name and a value, with no unit:
 
 .. code-block:: json
 
@@ -68,21 +72,32 @@ fluid temperature. Each scalar is a name and a value, with no unit:
        "Temperature": 293.15
    }
 
-The scalars you choose as model inputs must exist in every training data point of the
-project.
+.. warning::
+
+   The data has no unit, so the values of all the training data points of a dataset must be on
+   the same scale. This applies to all the variables: scalars, surface variables, and volume
+   variables.
+
+The scalars you choose as model inputs are required to train the model. This implies they must
+exist in every training data point of the project.
 
 How the files of a simulation folder become a training data point
 -----------------------------------------------------------------
 
 When you upload a simulation folder, PySimAI uploads each file as a
 :class:`~ansys.simai.core.data.training_data_parts.TrainingDataPart` object of the
-training data point. Each part has a name, the filename, and a size in bytes.
+training data point. A training data part is one file of the simulation folder: the surface
+file, the volume file, or the scalar file. Each part has a name, the filename, and a size in bytes.
 
-Ansys SimAI extracts the data from the training data point once all its parts are
-uploaded. The :meth:`~ansys.simai.core.data.training_data.TrainingData.upload_folder`
-method requests this extraction for you. If you upload files one by one, call
-:meth:`~ansys.simai.core.data.training_data.TrainingData.extract_data` after the last file.
-For more information, see :doc:`/user-guide/simai-models/upload-training-data`.
+Ansys SimAI extracts the data from the training data point once all its parts are uploaded.
+The :meth:`~ansys.simai.core.data.training_data.TrainingData.upload_folder` method knows when the
+last file is uploaded, so it requests this extraction for you.
+
+If you upload the training data parts one by one with
+:meth:`~ansys.simai.core.data.training_data.TrainingData.upload_part`, PySimAI cannot know which
+part is the last one. Call
+:meth:`~ansys.simai.core.data.training_data.TrainingData.extract_data` yourself after the last
+part. For more information, see :doc:`/user-guide/simai-models/upload-training-data`.
 
 More about how to prepare the training data of a SimAI model
 ------------------------------------------------------------

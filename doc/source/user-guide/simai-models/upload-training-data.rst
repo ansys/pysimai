@@ -1,4 +1,4 @@
-:description: Create a project, upload simulation folders as training data for a SimAI model, folder by folder or file by file, and add the training data to the project.
+:description: Create a project, upload simulation folders as training data for a SimAI model, folder by folder or part by part, and add the training data to the project.
 
 .. _simai_models_upload_training_data:
 
@@ -17,22 +17,25 @@ several projects.
 Script to upload the training data of a SimAI model
 ---------------------------------------------------
 
-This script creates a project, uploads each folder inside a dataset folder as one training data
-point, adds it to the project, and waits for Ansys SimAI to process it.
+This script gets the project or creates it, uploads each folder inside a dataset folder as one
+training data point, adds it to the project, and waits for Ansys SimAI to process it.
 
 .. code-block:: python
 
    import os
 
    import ansys.simai.core as asc
-   from ansys.simai.core.errors import ProcessingError
+   from ansys.simai.core.errors import NotFoundError, ProcessingError
 
    DATASET_PATH = "<path_to_your_dataset_folder>"
 
    simai_client = asc.SimAIClient(organization="<your_organization>")
 
-   # Create a project
-   project = simai_client.projects.create("<your_project_name>")
+   # Get the project, or create it if it does not exist
+   try:
+       project = simai_client.projects.get(name="<your_project_name>")
+   except NotFoundError:
+       project = simai_client.projects.create("<your_project_name>")
 
    uploaded = []
    for folder_name in os.listdir(DATASET_PATH):
@@ -55,23 +58,24 @@ point, adds it to the project, and waits for Ansys SimAI to process it.
        except ProcessingError:
            print(f"{training_data.name} failed: {training_data.failure_reason}")
 
-Create a project
-----------------
+Get or create a project
+-----------------------
 
-A project gathers training data and a model configuration to build SimAI models. Create one with
-:meth:`ProjectDirectory.create() <ansys.simai.core.data.projects.ProjectDirectory.create>`.
-The ``description`` parameter is optional:
-
-.. code-block:: python
-
-   project = simai_client.projects.create("<your_project_name>", description="<your_description>")
-
-To use a project that already exists, get it by name. The method raises
-:class:`~ansys.simai.core.errors.NotFoundError` if no project has this name:
+A project gathers training data and a model configuration to build SimAI models.
+:meth:`ProjectDirectory.get() <ansys.simai.core.data.projects.ProjectDirectory.get>` returns the
+project that has a given name, and raises :class:`~ansys.simai.core.errors.NotFoundError` if there
+is none. In that case, create it with
+:meth:`ProjectDirectory.create() <ansys.simai.core.data.projects.ProjectDirectory.create>`. The
+``description`` parameter of ``create()`` is optional:
 
 .. code-block:: python
 
-   project = simai_client.projects.get(name="<your_project_name>")
+   try:
+       project = simai_client.projects.get(name="<your_project_name>")
+   except NotFoundError:
+       project = simai_client.projects.create(
+           "<your_project_name>", description="<your_description>"
+       )
 
 Upload a simulation folder
 --------------------------
@@ -84,11 +88,10 @@ To upload one simulation folder, create an empty
    training_data = simai_client.training_data.create("<your_training_data_name>")
    training_data.upload_folder("<path_to_your_simulation_folder>")
 
-The :meth:`~ansys.simai.core.data.training_data.TrainingData.upload_folder` method uploads every
-file at the top level of the folder, except hidden files, and returns the list of
+The :meth:`~ansys.simai.core.data.training_data.TrainingData.upload_folder` method uploads each
+file of the folder, but not its subfolders or its hidden files, and returns the list of
 :class:`~ansys.simai.core.data.training_data_parts.TrainingDataPart` objects it created. It then
-requests the extraction of the data, so you don't need to call
-:meth:`~ansys.simai.core.data.training_data.TrainingData.extract_data`. The method raises
+requests the extraction of the data. The method raises
 :class:`~ansys.simai.core.errors.InvalidArguments` if the path isn't a folder.
 
 The directory method
@@ -121,15 +124,17 @@ To remove a training data point from a project, call
 :meth:`~ansys.simai.core.data.training_data.TrainingData.remove_from_project`. This call fails if
 the data point is the reference sample of the project or if the project is in a model build.
 
-Upload a training data point file by file
+Upload a training data point part by part
 -----------------------------------------
 
-To control which files you upload, or to follow the progress of each upload, upload the files
-one by one with
+To control which files you upload, or to follow the progress of each upload, upload the training
+data parts one by one with
 :meth:`TrainingData.upload_part() <ansys.simai.core.data.training_data.TrainingData.upload_part>`.
-After the last file, call
-:meth:`~ansys.simai.core.data.training_data.TrainingData.extract_data` so that Ansys SimAI
-extracts the data from the uploaded parts:
+Each call uploads one file of the simulation folder as one training data part. PySimAI cannot know
+which part is the last one, so call
+:meth:`~ansys.simai.core.data.training_data.TrainingData.extract_data` after the last part to
+request the extraction of the data from the uploaded parts. ``upload_folder()`` does this for you.
+For example:
 
 .. code-block:: python
 
@@ -158,8 +163,9 @@ Upload many simulation folders in parallel
 ------------------------------------------
 
 To upload a large dataset faster, run several uploads in parallel processes, with one
-``SimAIClient`` per process. The gallery example :ref:`ref_multiprocess_upload` shows a complete
-script that also skips the training data points already in the project.
+``SimAIClient`` per process. The example :ref:`ref_multiprocess_upload`, in the
+:ref:`Examples <ref_examples>` section, shows a complete script that also skips the training data
+points already in the project.
 
 Expected result when you run the script
 ---------------------------------------

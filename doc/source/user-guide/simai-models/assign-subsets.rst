@@ -31,6 +31,8 @@ allocated at random to one of the two subsets at each model build request.
 The subset of a training data point is set in relation to one project. The same training data
 point can be in the training subset of one project and in the test subset of another.
 
+.. _simai_models_assign_a_subset:
+
 Assign a subset to a training data point
 ----------------------------------------
 
@@ -98,7 +100,7 @@ To go back to the random allocation for a training data point, assign ``None``:
 Expected result when you assign training data points to the training subset or the test subset
 ----------------------------------------------------------------------------------------------
 
-The ``TEST_LIST`` loop in "Assign a subset to a training data point" prints the name and the
+The ``TEST_LIST`` loop in :ref:`Assign a subset to a training data point <simai_models_assign_a_subset>` prints the name and the
 subset of each training data point of the project:
 
 .. code-block:: text
