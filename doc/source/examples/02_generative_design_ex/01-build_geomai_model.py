@@ -41,8 +41,8 @@ Prerequisites to build a GeomAI model
 # ------------------------------------------
 
 import ansys.simai.core as asc
-from ansys.simai.core.errors import ProcessingError
 from ansys.simai.core.data.geomai.models import GeomAIModelConfiguration
+from ansys.simai.core.errors import ProcessingError
 
 ###############################################################################
 # Set the project and build preset for the GeomAI model

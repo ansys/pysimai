@@ -46,8 +46,7 @@ Make sure you have:
 import os
 
 import ansys.simai.core as asc
-from ansys.simai.core.errors import ProcessingError
-from ansys.simai.core.errors import NotFoundError
+from ansys.simai.core.errors import NotFoundError, ProcessingError
 
 ###############################################################################
 # Set the project and dataset path for the GeomAI model training data

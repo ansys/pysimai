@@ -181,7 +181,6 @@ print(f"Baseline geometry: {geometry.name}")
 # Generating the token requires a manual action (browser login).
 # The token expires. You can generate as many tokens as needed.
 
-# TODO: confirm the offline token lifetime with the product team.
 offline_token = simai_client.me.generate_offline_token()
 
 ###############################################################################
