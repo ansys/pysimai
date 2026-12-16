@@ -61,7 +61,7 @@ This example catches the most specific exceptions first and ``SimAIError`` last:
     try:
         workspace = simai_client.workspaces.get(name="<your_workspace_name>")
         geometry = simai_client.geometries.upload(
-            "<path/to/your/geometry.vtp>", workspace=workspace
+            "<path_to_your_geometry.vtp>", workspace=workspace
         )
         geometry.wait()
         prediction = geometry.run_prediction(scalars={"<your_scalar_name>": 10.0})

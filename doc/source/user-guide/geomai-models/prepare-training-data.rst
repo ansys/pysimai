@@ -52,7 +52,7 @@ Check a geometry with PyVista
 -----------------------------
 
 Use `PyVista <https://docs.pyvista.org/>`_ to check whether a geometry is watertight and manifold,
-then plot it to inspect problem areas:
+then plot it to inspect problem areas. Install PyVista with ``pip install pyvista``:
 
 .. code-block:: python
 

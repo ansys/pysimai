@@ -118,7 +118,8 @@ List resources
 
 The ``list()`` methods of ``simai_client.projects``, ``simai_client.workspaces``, and
 ``simai_client.training_data`` take two optional parameters: ``filters``, and
-``created_by_me=True`` to list only the objects that you created. The same methods exist on
+``created_by_me=True`` to list only the objects that you created. ``simai_client.projects.list()``
+also takes ``starred=True`` to list only the projects that you starred. The same methods exist on
 ``simai_client.geomai``.
 
 ``simai_client.geometries.list()`` and ``simai_client.predictions.list()`` list the objects of one

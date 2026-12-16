@@ -15,6 +15,10 @@ then upload each geometry file with
 Script to upload training data for a GeomAI model
 -------------------------------------------------
 
+This script gets the project or creates it, then uploads each geometry file of a folder as training
+data, or adds the training data that already exists to the project. It then waits for the data
+extraction and prints how many training data points are ready.
+
 .. code-block:: python
 
    import os

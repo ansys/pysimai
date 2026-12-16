@@ -42,8 +42,8 @@ on four training data points for one epoch: use it to check your setup, not for 
     from ansys.simai.core.data.geomai.predictions import GeomAIPredictionConfiguration
     from ansys.simai.core.errors import ProcessingError
 
-    GEOMETRIES_PATH = "<path/to/your/geometries>"
-    OUTPUT_DIR = "<path/to/output/folder>"
+    GEOMETRIES_PATH = "<path_to_your_geometries>"
+    OUTPUT_DIR = "<path_to_output_folder>"
     NUM_GEOMETRIES = 5
 
     simai_client = asc.SimAIClient(organization="<your_organization>")

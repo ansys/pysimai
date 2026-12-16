@@ -83,6 +83,7 @@ gradually and have no abrupt jumps or garbled geometries.
    geometry): ``(1 - alpha) * x + alpha * y`` for each latent parameter.
 #. Run one prediction for each value of ``alpha`` with
    :meth:`geomai_client.predictions.run()<ansys.simai.core.data.geomai.predictions.GeomAIPredictionDirectory.run>`.
+#. Download each prediction to a file.
 
 To interpolate in a reduced :term:`latent space`, pass ``n`` to ``get_latent_parameters()``. For more
 information, see :ref:`reduced_latent_space_geomai`.

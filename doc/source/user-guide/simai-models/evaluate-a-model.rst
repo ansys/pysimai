@@ -81,7 +81,7 @@ writes ``model_evaluation_report.pdf`` in the current folder and prints:
 
 .. code-block:: text
 
-   Model Evaluation Report of <your_workspace_name> saved to model_evaluation_report.pdf
+   Model Evaluation Report of <workspace_name> saved to model_evaluation_report.pdf
 
 Errors when you download the Model Evaluation Report of a SimAI model
 ---------------------------------------------------------------------

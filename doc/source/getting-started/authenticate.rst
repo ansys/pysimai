@@ -200,6 +200,7 @@ when you don't pass ``access_token``:
 
     import ansys.simai.core as asc
 
+    # The CI job sets the SIMAI_ACCESS_TOKEN environment variable
     simai_client = asc.SimAIClient(
         organization="<your_organization>",
         interactive=False,

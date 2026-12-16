@@ -18,7 +18,7 @@ Script to configure a non-parametric optimization of a SimAI model design
 -------------------------------------------------------------------------
 
 
-This script sets every parameter of a server-side non-parametric optimization. Replace the
+This script sets the main parameters of a server-side non-parametric optimization. Replace the
 values with ones that fit your geometry and your SimAI model.
 
 .. code-block:: python
@@ -159,7 +159,7 @@ Set the detail level
 ~~~~~~~~~~~~~~~~~~~~
 
 The ``detail_level`` parameter sets how much deformation can be applied to the geometry. It's an
-integer from 1 to 10, and 5 when you don't set it:
+integer from 1 to 10:
 
 - Low values give coarse deformations with only rough shape changes.
 - High values allow fine details and subtle local adjustments.

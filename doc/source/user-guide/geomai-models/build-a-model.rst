@@ -27,8 +27,7 @@ Script to build a GeomAI model
 
    project = geomai_client.projects.get(name="<your_project_name>")
 
-   # Check the training data before the build of a GeomAI model
-   # Check that all training data is ready before the build.
+   # Show how many training data points are ready before the build
    project_data = project.list_training_data()
    ready_data = [data for data in project_data if data.is_ready]
    print(f"Project has {len(ready_data)}/{len(project_data)} ready training data")

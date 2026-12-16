@@ -61,7 +61,7 @@ Deprecated features
      - ``Scalars`` type and the ``build_scalars()``, ``is_scalars()``, and ``are_scalars_equal()``
        functions
      - SimAI models
-     - Not stated
+     - 0.3.7
    * - ``workspace.model`` property of :class:`~ansys.simai.core.data.workspaces.Workspace`
      - :attr:`workspace.model_manifest <ansys.simai.core.data.workspaces.Workspace.model_manifest>`
      - SimAI models

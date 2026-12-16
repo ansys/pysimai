@@ -78,7 +78,7 @@ check the processing workflow. Don't use a ``debug`` build for production.
    project = geomai_client.projects.get(name="<your_project_name>")
 
    # Use a build preset. To set the number of epochs instead, use nb_epochs=100.
-   configuration = GeomAIModelConfiguration(build_preset="default")
+   configuration = GeomAIModelConfiguration(build_preset="debug")
    print(configuration)
 
    model = geomai_client.models.build(project, configuration)
@@ -153,7 +153,7 @@ too low can make geometries too coarse and degrade reconstruction.
 
 .. code-block:: python
 
-   configuration = GeomAIModelConfiguration(build_preset="default", nb_latent_param=256)
+   configuration = GeomAIModelConfiguration(build_preset="debug", nb_latent_param=256)
 
 Reuse the last GeomAI model configuration of a project
 ------------------------------------------------------
@@ -176,7 +176,7 @@ Expected result when you configure a GeomAI model
 -------------------------------------------------
 
 The code in "Set the build preset of a GeomAI model" prints the configuration, for example
-``nb_latent_param=512 build_preset='default' nb_epochs=None``, then the ID of the GeomAI model
+``nb_latent_param=512 build_preset='debug' nb_epochs=None``, then the ID of the GeomAI model
 that starts to build.
 
 Errors when you configure a GeomAI model

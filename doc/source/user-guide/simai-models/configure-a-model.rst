@@ -29,6 +29,7 @@ names and the domain of analysis values with the ones of your training data.
        ModelConfiguration,
        ModelInput,
        ModelOutput,
+       PostProcessInput,
    )
 
    simai_client = asc.SimAIClient(organization="<your_organization>")
@@ -44,6 +45,8 @@ names and the domain of analysis values with the ones of your training data.
        surface=["<your_surface_output_variable>"],
        volume=["<your_volume_output_variable>"],
    )
+   # Variables that the model doesn't learn but that global coefficients can use
+   pp_input = PostProcessInput(surface=["<your_postprocessing_input_variable>"])
 
    # Check a global coefficient formula
    # Check the formula on the reference sample before you add it to the configuration
@@ -77,6 +80,7 @@ names and the domain of analysis values with the ones of your training data.
        build_preset="1_day",
        input=model_input,
        output=model_output,
+       pp_input=pp_input,
        global_coefficients=global_coefficients,
        domain_of_analysis=doa,
    )

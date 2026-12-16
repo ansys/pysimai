@@ -23,7 +23,7 @@ This value overrides the proxy configuration of your system.
 
    simai_client = asc.SimAIClient(
        organization="<your_organization>",
-       https_proxy="<http://your_company_proxy:3128>",
+       https_proxy="http://<your_proxy_host>:<your_proxy_port>",
    )
 
    print([project.name for project in simai_client.projects.list()])
@@ -38,7 +38,7 @@ To keep the proxy out of your scripts, store it in your
 
    [default]
    organization = "<your_organization>"
-   https_proxy = "<http://your_company_proxy:3128>"
+   https_proxy = "http://<your_proxy_host>:<your_proxy_port>"
 
 Fix a certificate error raised through the proxy
 ------------------------------------------------
@@ -60,8 +60,8 @@ Try these fixes in order:
       tls_ca_bundle = "system"
 
 #. If the first fix doesn't work, extract the CA certificate that your company-configured
-   browser uses on ``https://simai.ansys.com``. Then set ``tls_ca_bundle``, or the
-   ``REQUESTS_CA_BUNDLE`` environment variable, to the path of the certificate file:
+   browser uses on ``https://simai.ansys.com``. Then set ``tls_ca_bundle`` to the path
+   of the certificate file:
 
    .. code-block:: toml
 

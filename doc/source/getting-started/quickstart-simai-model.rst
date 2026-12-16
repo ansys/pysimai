@@ -55,8 +55,8 @@ for production.
     )
     from ansys.simai.core.errors import ProcessingError
 
-    TRAINING_DATA_PATH = "<path/to/your/simulation/folders>"
-    GEOMETRY_PATH = "<path/to/your/new/geometry>"
+    TRAINING_DATA_PATH = "<path_to_your_simulation_folders>"
+    GEOMETRY_PATH = "<path_to_your_new_geometry>"
 
     simai_client = asc.SimAIClient(organization="<your_organization>")
 
@@ -128,7 +128,7 @@ for production.
     # Run a prediction and download its surface results
     prediction = geometry.run_prediction(scalars={"<your_scalar_name>": 10.0})
     prediction.wait()
-    prediction.post.surface_vtp().data.download("<path/to/prediction_result.vtp>")
+    prediction.post.surface_vtp().data.download("<path_to_prediction_result.vtp>")
 
 Create a project
 ----------------
@@ -285,7 +285,7 @@ exports the predicted surface fields in VTP format:
 
 .. code-block:: python
 
-    prediction.post.surface_vtp().data.download("<path/to/prediction_result.vtp>")
+    prediction.post.surface_vtp().data.download("<path_to_prediction_result.vtp>")
 
 For details, see :doc:`/user-guide/simai-models/run-predictions` and
 :doc:`/user-guide/simai-models/postprocess-predictions`.

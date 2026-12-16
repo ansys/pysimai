@@ -75,11 +75,8 @@ On Linux and macOS, the default locations are, in order:
 
 ``$XDG_CONFIG_HOME`` defaults to ``~/.config``.
 
-On Windows 7 to 11, the default location is
+On Windows, the default location is
 ``C:\Users\<user>\AppData\Roaming\Ansys\simai.conf``.
-
-On Windows XP, the default location is
-``C:\Documents and Settings\<user>\Local Settings\Application Data\Ansys\simai.conf``.
 
 To use a file in another location, pass its path:
 
@@ -87,7 +84,7 @@ To use a file in another location, pass its path:
 
    import ansys.simai.core as asc
 
-   simai_client = asc.from_config(path="<path/to/your/config/file>")
+   simai_client = asc.from_config(path="<path_to_your_config_file>")
 
 Use several profiles
 --------------------

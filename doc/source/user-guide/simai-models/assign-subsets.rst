@@ -104,7 +104,8 @@ subset of each training data point of the project:
 .. code-block:: text
 
    <your_test_training_data_name_1> SubsetEnum.TEST
-   case_003 SubsetEnum.TRAINING
+   <your_test_training_data_name_2> SubsetEnum.TEST
+   <your_other_training_data_name> SubsetEnum.TRAINING
 
 Errors when you assign training data points to the training subset or the test subset
 -------------------------------------------------------------------------------------
