@@ -1,4 +1,4 @@
-# Copyright (C) 2023 - 2026 ANSYS, Inc. and/or its affiliates.
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
 #
@@ -24,9 +24,10 @@ import logging
 import os
 import ssl
 import sys
+import weakref
 from io import BytesIO
 from pathlib import Path
-from typing import Any, BinaryIO, Dict, List, Optional, Union
+from typing import Any, BinaryIO, Dict, List, Optional, Union, cast
 from urllib.parse import urljoin
 
 import httpx
@@ -34,13 +35,20 @@ from httpx_retries import RetryTransport
 
 from ansys.simai.core import __version__
 from ansys.simai.core.data.types import APIResponse, File, MonitorCallback
-from ansys.simai.core.errors import ConfigurationError, ConnectionError
+from ansys.simai.core.errors import ConnectionError
 from ansys.simai.core.utils.auth import Authenticator
 from ansys.simai.core.utils.configuration import ClientConfig
 from ansys.simai.core.utils.files import file_path_to_obj_file
 from ansys.simai.core.utils.requests import handle_response
 
 logger = logging.getLogger(__name__)
+
+
+def _close_session(session: httpx.Client) -> None:
+    try:
+        cast("Authenticator", session.auth).close()
+    finally:
+        session.close()
 
 
 class ApiClientMixin:
@@ -53,8 +61,6 @@ class ApiClientMixin:
         transport_args = {"retries": 3}
 
         if config.tls_ca_bundle == "system":
-            if sys.version_info < (3, 10):
-                raise ConfigurationError("The system CA store can only be used with python >= 3.10")
             import truststore  # noqa: PLC0415
 
             transport_args["verify"] = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -78,7 +84,23 @@ class ApiClientMixin:
             mounts=mounts, headers=self._get_user_agent(), follow_redirects=True, timeout=15.0
         )
         self._url_prefix = config.url
-        self._session.auth = Authenticator(config, self._session)
+        try:
+            self._session.auth = Authenticator(config, self._session)
+        except BaseException:
+            self._session.close()
+            raise
+        self._finalizer = weakref.finalize(self, _close_session, self._session)
+        self._finalizer.atexit = False
+
+    def close(self) -> None:
+        """Close the HTTP session and release associated resources."""
+        self._finalizer()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        self.close()
 
     def _get_user_agent(self) -> dict:
         """Get the user-agent header."""

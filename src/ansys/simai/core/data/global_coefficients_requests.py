@@ -1,4 +1,4 @@
-# Copyright (C) 2023 - 2026 ANSYS, Inc. and/or its affiliates.
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
 #
@@ -77,9 +77,7 @@ class GlobalCoefficientRequest(ABC, ComputableDataModel):
     ) -> dict[str, Any]:
         """Composes the payload for a calculette request."""
 
-        surface_vars_list = EXTRA_CALCULETTE_FIELDS
-        if surface_variables:
-            surface_vars_list += surface_variables
+        surface_vars_list = [*EXTRA_CALCULETTE_FIELDS, *(surface_variables or [])]
 
         return {
             "formula": gc_formula,

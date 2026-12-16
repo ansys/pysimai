@@ -1,6 +1,28 @@
 Changelog
 ---------
 
+0.5.0 (2026-12-10)
+******************
+
+New:
+
+- Add support for starring and unstarring :py:class:`Project<ansys.simai.core.data.projects.Project>` and :py:class:`GeomAIProject<ansys.simai.core.data.geomai.projects.GeomAIProject>` instances, and filtering starred projects with ``list(starred=True)`` and ``iter(starred=True)``.
+- Add context manager support and a :py:meth:`close<ansys.simai.core.client.SimAIClient.close>` method to :py:class:`SimAIClient<ansys.simai.core.client.SimAIClient>` to release HTTP connections and stop the background SSE listener.
+- Add support for Python 3.14 and 3.15.
+
+Changes:
+
+- Drop support for Python 3.9 and 3.10. PySimAI now requires Python 3.11 or later.
+
+Fixes:
+
+- Validate that global coefficient formula variables belong to the model inputs, outputs, or postprocessing inputs.
+- Do not log an ``Invalid resource state`` error on geometry deletion SSE events.
+
+Documentation:
+
+- Document client lifecycle and context manager usage in the configuration and best practices guides.
+
 0.4.9 (2026-11-05)
 ******************
 

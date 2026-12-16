@@ -51,7 +51,7 @@ doesn't trust its certificate.
 
 Try these fixes in order:
 
-#. Use the CA certificates of your system. This option requires Python 3.10 or later:
+#. Use the CA certificates of your system:
 
    .. code-block:: toml
 
@@ -92,9 +92,6 @@ Errors when you work behind a proxy
      - The client can't reach the Ansys SimAI server, for example because the proxy address
        is wrong.
      - Check the value of ``https_proxy``.
-   * - :class:`~ansys.simai.core.errors.ConfigurationError`
-     - ``tls_ca_bundle = "system"`` on Python earlier than 3.10.
-     - Upgrade Python, or use the path of a certificate file.
 
 More about how to work behind a proxy
 -------------------------------------

@@ -193,7 +193,8 @@ Without ``n``, the method returns full latent vectors.
    # Only the 10 most important latent parameters
    reduced = workspace.get_latent_parameters(n=10)
 
-Pass a reduced latent vector directly to ``GeomAIPredictionConfiguration``. The remaining
+Pass a reduced latent vector directly to
+:class:`~ansys.simai.core.data.geomai.predictions.GeomAIPredictionConfiguration`. The remaining
 dimensions are discarded automatically, so you don't need to handle them:
 
 .. code-block:: python

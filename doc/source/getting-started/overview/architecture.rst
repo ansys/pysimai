@@ -60,7 +60,10 @@ PySimAI has one client for each type of AI model:
         print(project.name)
 
 The SimAI client passes its configuration to the GeomAI client, so both use the same
-organization, authentication, and connection settings. Each client keeps its own current project
+organization, authentication, and connection settings. They also share the same HTTP
+connections and the same background event stream, which delivers the status updates of the
+objects that the server computes for both types of AI model. For this reason, only the SimAI
+client has a ``close()`` method. For details, see :doc:`/getting-started/configure-the-client`. Each client keeps its own current project
 and current workspace: ``project`` and ``workspace`` set them for the SimAI client, and
 ``geomai_project`` and ``geomai_workspace`` set them for the GeomAI client. For details, see
 :doc:`/getting-started/configure-the-client`.

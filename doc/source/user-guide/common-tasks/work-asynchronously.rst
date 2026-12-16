@@ -59,6 +59,12 @@ before the server finishes its work. Uploading a geometry blocks until the uploa
 a prediction or a postprocessing returns the new object immediately, before the server computes
 the result. You can then request many computations without waiting for any of them.
 
+The client learns that a computation ended through a background event stream (Server-Sent
+Events) that it keeps open for as long as it exists. To release this stream and the HTTP
+connections when your script is done, use the client as a context manager or call
+:meth:`~ansys.simai.core.client.SimAIClient.close`. For details, see
+:doc:`/getting-started/configure-the-client`.
+
 Objects that the server computes have these properties:
 
 - ``is_pending``: ``True`` while the server computes the object.
@@ -179,5 +185,6 @@ More about how to wait for objects computed by the server
 
 - :meth:`Prediction.wait() <ansys.simai.core.data.predictions.Prediction.wait>`
 - :meth:`SimAIClient.wait() <ansys.simai.core.client.SimAIClient.wait>`
+- :meth:`SimAIClient.close() <ansys.simai.core.client.SimAIClient.close>`
 - :doc:`/user-guide/common-tasks/handle-errors`
 - :doc:`/user-guide/simai-models/run-predictions`

@@ -37,6 +37,27 @@ that you can sign in. For the other ways to authenticate, see :doc:`/getting-sta
 To keep the parameters out of your scripts, store them in a configuration file. For more
 information, see :doc:`/getting-started/use-a-configuration-file`.
 
+Close the client
+^^^^^^^^^^^^^^^^
+
+Use the client as a context manager, or call
+:meth:`~ansys.simai.core.client.SimAIClient.close` when you are done, so that the client
+releases its HTTP connections and its background event listener cleanly:
+
+.. code-block:: python
+
+    import ansys.simai.core as asc
+
+    with asc.SimAIClient(organization="<your_organization>") as simai_client:
+        for project in simai_client.projects.list():
+            print(project.name)
+
+Each client keeps a pool of HTTP connections and a background event stream open for as long
+as it exists. Create one client and reuse it for all the operations of your script, instead of
+creating a new client inside a loop, so that connections don't accumulate. The GeomAI client
+shares the connections of the SimAI client that created it, so closing the SimAI client
+closes both.
+
 Configure the client for SimAI models
 -------------------------------------
 
@@ -170,9 +191,6 @@ Errors when you configure the PySimAI client
      - The ``project``, ``workspace``, ``geomai_project``, or ``geomai_workspace`` you passed
        doesn't exist. The message lists the available names.
      - Use one of the names in the message.
-   * - :class:`~ansys.simai.core.errors.ConfigurationError`
-     - ``tls_ca_bundle="system"`` on Python earlier than 3.10.
-     - Upgrade Python, or see :doc:`/getting-started/work-behind-a-proxy`.
 
 For the authentication errors, see :doc:`/getting-started/authenticate`. For all the exceptions,
 see :doc:`/user-guide/common-tasks/handle-errors`.

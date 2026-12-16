@@ -1,4 +1,4 @@
-# Copyright (C) 2023 - 2026 ANSYS, Inc. and/or its affiliates.
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
 #
@@ -19,6 +19,7 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
+
 import json
 from functools import partial
 from typing import TYPE_CHECKING
@@ -655,3 +656,131 @@ def test_project_create_with_description(simai_client, httpx_mock):
 
     assert project.name == "my_project"
     assert project.description == "My project description"
+
+
+def test_process_gc_formula_sends_latest_variables(simai_client, httpx_mock):
+    """WHEN the same formula is processed twice with different variables
+    THEN the second request is built from the second set of variables."""
+    raw_project = {"id": "xX007Xx", "name": "fifi", "sample": SAMPLE_RAW}
+    project: Project = simai_client._project_directory._model_from(raw_project)
+    for _ in range(2):
+        httpx_mock.add_response(
+            method="POST",
+            url=f"https://test.test/projects/{project.id}/process-formula",
+            status_code=200,
+            json={"formula": "max(Pressure)", "result": 0.25478328},
+        )
+
+    project.process_gc_formula("max(Pressure)", ["Vx"], ["Pressure"])
+    project.process_gc_formula("max(Pressure)", [], ["TurbulentViscosity"])
+
+    payload = json.loads(httpx_mock.get_requests()[-1].content)
+    assert payload["bc_list"] == []
+    assert [fd["name"] for fd in payload["surface_field_list"]] == ["TurbulentViscosity"]
+
+
+def test_project_starred_property(simai_client):
+    project = simai_client.projects._model_from({"id": "0011", "name": "riri", "starred": True})
+
+    assert project.starred is True
+
+
+def test_project_list_starred(simai_client, httpx_mock):
+    raw_projects = [
+        {"id": "abc123", "name": "Starred one", "starred": True},
+        {"id": "123abc", "name": "Starred two", "starred": True},
+    ]
+    httpx_mock.add_response(
+        method="GET",
+        url="https://test.test/projects/starred?",
+        json=raw_projects,
+        status_code=200,
+    )
+
+    projects = simai_client.projects.list(starred=True)
+
+    assert [project.id for project in projects] == ["abc123", "123abc"]
+    assert all(project.starred for project in projects)
+
+
+def test_project_list_starred_with_filters(simai_client, httpx_mock):
+    raw_filters = [{"field": "name", "operator": "EQ", "value": "Starred one"}]
+    query = urlencode([("filter[]", json.dumps(f, separators=(",", ":"))) for f in raw_filters])
+    httpx_mock.add_response(
+        method="GET",
+        url=f"https://test.test/projects/starred?{query}",
+        json=[{"id": "abc123", "name": "Starred one", "starred": True}],
+        status_code=200,
+    )
+
+    projects = simai_client.projects.list(filters={"name": "Starred one"}, starred=True)
+
+    assert [project.id for project in projects] == ["abc123"]
+
+
+def test_project_list_starred_created_by_me(simai_client, httpx_mock):
+    user_uuid = "user123-abc"
+    simai_client._api._session.auth._user_uuid = user_uuid
+
+    raw_filters = [{"field": "created_by", "operator": "EQ", "value": user_uuid}]
+    query = urlencode([("filter[]", json.dumps(f, separators=(",", ":"))) for f in raw_filters])
+    httpx_mock.add_response(
+        method="GET",
+        url=f"https://test.test/projects/starred?{query}",
+        json=[{"id": "abc123", "name": "Starred mine", "starred": True}],
+        status_code=200,
+    )
+
+    projects = simai_client.projects.list(created_by_me=True, starred=True)
+
+    assert [project.id for project in projects] == ["abc123"]
+
+
+def test_project_iter_starred(simai_client, httpx_mock):
+    httpx_mock.add_response(
+        method="GET",
+        url="https://test.test/projects/starred?",
+        headers={"X-Pagination": json.dumps({"total": 999})},
+        json=[{"id": "one", "name": "Project One", "starred": True}],
+        status_code=200,
+    )
+
+    project_iter = simai_client.projects.iter(starred=True)
+
+    assert len(project_iter) == 999
+    assert next(project_iter).id == "one"
+    assert len(project_iter) == 998
+
+
+def test_project_star(simai_client, httpx_mock):
+    httpx_mock.add_response(
+        method="PUT", url="https://test.test/projects/0011/starred", status_code=204
+    )
+    httpx_mock.add_response(
+        method="GET",
+        url="https://test.test/projects/0011",
+        json={"id": "0011", "name": "riri", "starred": True},
+        status_code=200,
+    )
+    project = simai_client.projects._model_from({"id": "0011", "name": "riri"})
+
+    project.star()
+
+    assert project.starred is True
+
+
+def test_project_unstar(simai_client, httpx_mock):
+    httpx_mock.add_response(
+        method="DELETE", url="https://test.test/projects/0011/starred", status_code=204
+    )
+    httpx_mock.add_response(
+        method="GET",
+        url="https://test.test/projects/0011",
+        json={"id": "0011", "name": "riri", "starred": False},
+        status_code=200,
+    )
+    project = simai_client.projects._model_from({"id": "0011", "name": "riri", "starred": True})
+
+    project.unstar()
+
+    assert project.starred is False

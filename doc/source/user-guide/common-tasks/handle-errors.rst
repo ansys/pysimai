@@ -111,8 +111,8 @@ Exceptions, causes, and fixes
      - The client can't communicate with the server, or can't connect to its event stream.
      - Check your network connection and proxy. See :doc:`/getting-started/work-behind-a-proxy`.
    * - :class:`~ansys.simai.core.errors.ConfigurationError`
-     - The client can't be configured, for example with ``tls_ca_bundle="system"`` on Python
-       earlier than 3.10.
+     - The client can't be configured. This is the base class of the two configuration
+       exceptions that follow.
      - Fix the configuration. Its subclasses give more details.
    * - :class:`~ansys.simai.core.errors.ConfigurationNotFoundError`
      - ``from_config()`` finds no configuration file at the given path or in the default

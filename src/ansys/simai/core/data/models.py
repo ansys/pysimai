@@ -1,4 +1,4 @@
-# Copyright (C) 2023 - 2026 ANSYS, Inc. and/or its affiliates.
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
 #
@@ -19,7 +19,6 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-
 
 from ansys.simai.core.data.base import ComputableDataModel, Directory
 from ansys.simai.core.data.model_configuration import ModelConfiguration
@@ -103,11 +102,14 @@ class ModelDirectory(Directory[Model]):
 
         """
         if not configuration.project:
-            raise InvalidArguments("The model configuration does not have a project set")
+            raise InvalidArguments("The model configuration does not have a project set.")
+
+        if not configuration.build_on_top:
+            configuration._validate_global_coefficients()
 
         is_trainable = configuration.project.is_trainable()
         if not is_trainable:
-            raise InvalidArguments(f"Cannot train model because: {is_trainable.reason}")
+            raise InvalidArguments(f"Cannot train model because: {is_trainable.reason}.")
 
         if configuration.build_on_top:
             response = self._client._api.launch_build_on_top(

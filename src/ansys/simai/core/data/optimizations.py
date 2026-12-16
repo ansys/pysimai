@@ -1,4 +1,4 @@
-# Copyright (C) 2023 - 2026 ANSYS, Inc. and/or its affiliates.
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
 #
@@ -367,8 +367,6 @@ class OptimizationDirectory(Directory[Optimization]):
         try:
             manifest = self._client._api.get_workspace_model_manifest(workspace_id)
             if "server_side_optimization" in manifest.get("feature_flags", []):
-                use_server_side_optimization = True
-            if "coreml_version" in manifest.get("coreml_version", []):
                 use_server_side_optimization = True
         except NotFoundError:
             warnings.warn(f"Could not find workspace '{workspace_id}'", stacklevel=1)

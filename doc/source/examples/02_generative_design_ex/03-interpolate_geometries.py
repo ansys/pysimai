@@ -1,4 +1,4 @@
-# Copyright (C) 2023 - 2026 ANSYS, Inc. and/or its affiliates.
+# Copyright (C) 2023 - 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
 #
@@ -94,7 +94,7 @@ def interpolate_latents(vec1: List[float], vec2: List[float], alpha: float) -> L
     List[float]
         Interpolated latent parameter vector.
     """
-    return [(1 - alpha) * x + alpha * y for x, y in zip(vec1, vec2)]
+    return [(1 - alpha) * x + alpha * y for x, y in zip(vec1, vec2, strict=True)]
 
 
 ###############################################################################

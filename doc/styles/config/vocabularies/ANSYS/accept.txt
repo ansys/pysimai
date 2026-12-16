@@ -28,6 +28,8 @@ ModelOutput
 n_iters
 Synopsys
 synopsys
-optiSLang
-(?i)geomai
 Keycloak
+optiSLang
+trimesh
+watertightness
+(?i)geomai

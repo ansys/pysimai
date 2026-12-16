@@ -12,7 +12,7 @@ Install the ``ansys-simai-core`` package with pip to use PySimAI.
 Prerequisites
 -------------
 
-- Python 3.9 or later.
+- Python 3.11 or later.
 - An account in your :term:`organization`, to use PySimAI after installation.
 
 Install the package
