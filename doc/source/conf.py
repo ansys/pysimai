@@ -130,6 +130,8 @@ nitpick_ignore = [
     ("py:class", "pydantic_core._pydantic_core.Annotated"),
     ("py:class", "annotated_types.Gt"),
     ("py:class", "pydantic.networks.UrlConstraints"),
+    # ClientConfig is described in the user guide, not in the API reference
+    ("py:class", "ansys.simai.core.utils.configuration.ClientConfig"),
     # httpx cannot be linked: https://github.com/encode/httpx/discussions/3091
     ("py:class", "Request"),
 ]

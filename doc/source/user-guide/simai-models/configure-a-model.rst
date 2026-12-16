@@ -1,4 +1,4 @@
-:description: Define the model configuration of a SimAI model in PySimAI (model inputs, model outputs, global coefficients, Domain of Analysis, and build setting), check global coefficient formulas, and reuse the last model configuration.
+:description: Define the model configuration of a SimAI model in PySimAI (model inputs, model outputs, global coefficients, domain of analysis, and build setting), check global coefficient formulas, and reuse the last model configuration.
 
 .. _simai_models_configure_a_model:
 
@@ -18,7 +18,7 @@ Script to configure a SimAI model
 
 This script lists the variables of the reference sample, checks a global coefficient formula, and
 creates a model configuration for a production build of up to 24 hours. Replace the variable
-names and the Domain of Analysis values with the ones of your training data.
+names and the domain of analysis values with the ones of your training data.
 
 .. code-block:: python
 
@@ -64,7 +64,7 @@ names and the Domain of Analysis values with the ones of your training data.
        )
    ]
 
-   # Set the Domain of Analysis
+   # Set the domain of analysis
    doa = DomainOfAnalysis(
        length=("relative_to_min", 0.102, 1.219),
        width=("relative_to_min", 0.102, 1.219),
@@ -148,10 +148,10 @@ returns it as a float:
 The method raises :class:`~ansys.simai.core.errors.ProcessingError` if the project has no
 reference sample or if the formula fails.
 
-Set the Domain of Analysis
+Set the domain of analysis
 --------------------------
 
-The Domain of Analysis (DoA) is the box that must enclose all designs: the training data and the
+The domain of analysis (DoA) is the box that must enclose all designs: the training data and the
 geometries you predict on. A smaller domain gives better accuracy. Set one axis definition for
 each of ``length`` (X axis), ``width`` (Y axis), and ``height`` (Z axis), as a
 ``(position, value, length)`` tuple or a

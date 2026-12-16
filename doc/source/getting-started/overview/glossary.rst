@@ -65,7 +65,7 @@ Concepts common to both types of AI model
 
    model configuration
       The full set of settings used for the next model build in a project. For a SimAI model, it
-      holds the reference sample, variables, global coefficients, Domain of Analysis, build
+      holds the reference sample, variables, global coefficients, domain of analysis, build
       setting, and build duration. For a GeomAI model, it holds the number of latent parameters
       and either a :term:`build preset of a GeomAI model` or a number of epochs. PySimAI
       classes: :class:`~ansys.simai.core.data.model_configuration.ModelConfiguration` for SimAI
@@ -182,7 +182,7 @@ SimAI models
       production build. Don't use a model built in debug mode for production purposes. In
       PySimAI, pass ``build_preset="debug"``.
 
-   Domain of Analysis
+   domain of analysis
    DoA
       The box-shaped volume, defined once per SimAI model, that must enclose all designs: the
       training data and the geometries you predict on. A smaller domain gives better accuracy.

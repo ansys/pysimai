@@ -26,7 +26,7 @@ Build a SimAI model
 ===================
 
 This example configures a SimAI model with model inputs, model outputs, global coefficients,
-and a Domain of Analysis (DoA), then starts the model build.
+and a domain of analysis (DoA), then starts the model build.
 
 Prerequisites to build a SimAI model
 ------------------------------------
@@ -114,9 +114,9 @@ global_coefficients = [
 ]
 
 ###############################################################################
-# Define the Domain of Analysis (DoA) of the SimAI model
+# Define the domain of analysis (DoA) of the SimAI model
 # ------------------------------------------------------
-# The Domain of Analysis (DoA) sets the spatial extent that the SimAI model analyzes.
+# The domain of analysis (DoA) sets the spatial extent that the SimAI model analyzes.
 # Each dimension is either absolute or relative to the minimum, maximum, or center
 # of the geometry.
 #
@@ -124,7 +124,7 @@ global_coefficients = [
 #
 # - ``position``: ``"relative_to_min"``, ``"relative_to_max"``, ``"relative_to_center"`` or ``"absolute"``.
 # - ``value``: distance of the anchor from the position.
-# - ``length``: length of the Domain of Analysis along the axis.
+# - ``length``: length of the domain of analysis along the axis.
 #
 # To find appropriate values, analyze your training data in Ansys SimAI.
 

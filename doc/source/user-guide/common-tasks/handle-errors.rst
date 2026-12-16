@@ -128,7 +128,7 @@ Exceptions, causes, and fixes
      - A method receives invalid arguments. For example: ``get()`` with both a name and an ID or
        with neither; ``upload_folder()`` with a path that isn't a folder; a geometry file with an
        unsupported extension; ``models.build()`` on a project that isn't ready for a build; an
-       invalid ``build_preset``; an incomplete Domain of Analysis; an invalid GeomAI model or
+       invalid ``build_preset``; an incomplete domain of analysis; an invalid GeomAI model or
        prediction configuration.
      - Fix the argument as the message describes. For a build, the message gives the reason
        returned by ``project.is_trainable()``.

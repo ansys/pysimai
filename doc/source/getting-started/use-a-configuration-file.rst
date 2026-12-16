@@ -37,15 +37,11 @@ Then create the client from it:
 
    print(simai_client.current_workspace.name)
 
-To release the connections of the client when your script is done, use it as a context
-manager:
+.. tip::
 
-.. code-block:: python
+   Don't forget to close the connection when your script is done. For details, see
+   :ref:`Close the client <close_the_client>`.
 
-   import ansys.simai.core as asc
-
-   with asc.from_config() as simai_client:
-       projects = simai_client.projects.list()
 
 This example stores credentials and turns on two-factor authentication:
 

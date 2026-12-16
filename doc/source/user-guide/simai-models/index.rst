@@ -34,7 +34,7 @@ In PySimAI, the steps are:
 #. :doc:`Assign the training data points to subsets </user-guide/simai-models/assign-subsets>`, if you don't
    want the default random split between the training subset and the test subset.
 #. :doc:`Configure the SimAI model </user-guide/simai-models/configure-a-model>`: model inputs, model outputs,
-   global coefficients, Domain of Analysis, and build setting.
+   global coefficients, domain of analysis, and build setting.
 #. :doc:`Build the SimAI model </user-guide/simai-models/build-a-model>` and follow the model build.
 #. :doc:`Evaluate the SimAI model </user-guide/simai-models/evaluate-a-model>` with its Model Evaluation Report.
 #. :doc:`Run predictions </user-guide/simai-models/run-predictions>` on new geometries in the workspace of the

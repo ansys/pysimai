@@ -1,4 +1,4 @@
-:description: Install or upgrade PySimAI, the Python SDK for Ansys SimAI, with pip, and check the installed version.
+:description: Install or upgrade PySimAI, the Python SDK for Ansys SimAI, with pip.
 
 .. _getting_started_install:
 
@@ -6,8 +6,6 @@ Install PySimAI
 ===============
 
 **Applies to:** SimAI models and GeomAI models
-
-Install the ``ansys-simai-core`` package with pip to use PySimAI.
 
 Prerequisites
 -------------
@@ -26,21 +24,12 @@ Run this command:
 
 Run the same command every time you want to upgrade PySimAI to the latest version.
 
-Check the installed version
----------------------------
-
-Print the version of the installed package:
-
-.. code-block:: bash
-
-   python -c "import ansys.simai.core as asc; print(asc.__version__)"
-
 Expected result when you install PySimAI
 ----------------------------------------
 
-The command prints the version number of ``ansys-simai-core``, for example ``0.4.9``.
-When a newer version exists, the :class:`~ansys.simai.core.client.SimAIClient` constructor
-logs a message about it, unless you set ``skip_version_check=True``.
+``pip`` installs the ``ansys-simai-core`` package and its dependencies, or upgrades them to the
+latest version.
+
 
 More about how to install PySimAI
 ---------------------------------

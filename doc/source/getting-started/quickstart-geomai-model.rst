@@ -27,6 +27,11 @@ Script to build a first GeomAI model and generate geometries
 Replace the placeholders, then run the script. It uses the ``debug`` build preset, which trains
 on four training data points for one epoch: use it to check your setup, not for production.
 
+.. note::
+
+   The sections that follow explain the script segment by segment, each with the matching part
+   of the code.
+
 .. code-block:: python
 
     import os
@@ -96,16 +101,13 @@ on four training data points for one epoch: use it to check your setup, not for 
         except ProcessingError:
             print(f"Generation {index + 1} failed: {prediction.failure_reason}")
 
-The following sections explain each step of the script, with the matching part of the code.
-
 Create a project
 ----------------
 
 GeomAI models have their own projects, accessed through ``simai_client.geomai``.
 :meth:`GeomAIProjectDirectory.create() <ansys.simai.core.data.geomai.projects.GeomAIProjectDirectory.create>`
 creates a project and returns a
-:class:`~ansys.simai.core.data.geomai.projects.GeomAIProject`. To reuse an existing project,
-call ``geomai_client.projects.get(name="<your_project_name>")`` instead.
+:class:`~ansys.simai.core.data.geomai.projects.GeomAIProject`.
 
 .. code-block:: python
 
@@ -142,9 +144,11 @@ For details, see :doc:`/user-guide/geomai-models/upload-training-data`.
 Build the model
 ---------------
 
-:class:`~ansys.simai.core.data.geomai.models.GeomAIModelConfiguration` takes either a
-``build_preset`` (``debug``, ``short``, ``default``, or ``long``) or a number of epochs
-(``nb_epochs``), not both.
+:class:`~ansys.simai.core.data.geomai.models.GeomAIModelConfiguration` sets the training
+duration of the model with a ``build_preset``. The example uses the ``debug`` preset, which trains
+on four training data points for one epoch. Use it to check your setup, not for production. For the
+other values and for the ``nb_epochs`` option, see
+:ref:`the build preset of a GeomAI model <geomai_models_build_preset>`.
 :meth:`GeomAIModelDirectory.build() <ansys.simai.core.data.geomai.models.GeomAIModelDirectory.build>`
 starts the model build and returns a :class:`~ansys.simai.core.data.geomai.models.GeomAIModel`.
 :meth:`GeomAIModel.wait(timeout=60) <ansys.simai.core.data.geomai.models.GeomAIModel.wait>`
@@ -185,8 +189,9 @@ A GeomAI model generates a geometry from a vector of latent parameters.
 :meth:`GeomAIPredictionDirectory.run() <ansys.simai.core.data.geomai.predictions.GeomAIPredictionDirectory.run>`
 starts one generation for each
 :class:`~ansys.simai.core.data.geomai.predictions.GeomAIPredictionConfiguration` and returns a
-:class:`~ansys.simai.core.data.geomai.predictions.GeomAIPrediction` immediately. This script
-draws the latent parameters at random from a standard normal distribution.
+:class:`~ansys.simai.core.data.geomai.predictions.GeomAIPrediction` object while the server
+generates the geometry. This script draws the latent parameters at random from a standard normal
+distribution.
 
 .. code-block:: python
 
@@ -216,10 +221,10 @@ waits for the generation to finish, then saves the geometry in VTP format. It ra
         except ProcessingError:
             print(f"Generation {index + 1} failed: {prediction.failure_reason}")
 
-Expected result when you build a first GeomAI model and generate geometries
----------------------------------------------------------------------------
+Expected result when you run the script
+---------------------------------------
 
-The script prints a progress message every minute during the build, then saves five generated
+It prints a progress message every minute during the build, then saves five generated
 geometries, ``generated_01.vtp`` to ``generated_05.vtp``, in the output folder.
 
 Errors when you build a first GeomAI model and generate geometries
@@ -239,6 +244,12 @@ Errors when you build a first GeomAI model and generate geometries
      - The model configuration or the prediction configuration is invalid, for example with
        both ``build_preset`` and ``nb_epochs``.
      - Fix the configuration as the message describes.
+   * - :class:`~ansys.simai.core.errors.ApiClientError`
+     - The server refuses a request. The ``status_code`` attribute gives the HTTP status.
+     - Read the message: it contains the reason returned by the server.
+   * - :class:`~ansys.simai.core.errors.ConnectionError`
+     - The client can't reach the server.
+     - Check your network connection and proxy. See :doc:`/getting-started/work-behind-a-proxy`.
 
 For all the exceptions, see :doc:`/user-guide/common-tasks/handle-errors`.
 

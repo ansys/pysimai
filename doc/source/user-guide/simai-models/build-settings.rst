@@ -71,6 +71,8 @@ and the build duration sets the number of iterations:
 A build shouldn't have more training data points than iterations. For example, with more than
 100,000 training data points, choose a build duration of up to 48 hours or up to 7 days.
 
+.. _build_preset_parameter:
+
 The ``build_preset`` parameter
 ------------------------------
 

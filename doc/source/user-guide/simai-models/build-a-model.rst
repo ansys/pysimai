@@ -23,7 +23,7 @@ Script to build a SimAI model
 -----------------------------
 
 This script checks that the project can be trained, starts a debug build, and waits up to one
-hour for the end of the build. Replace the variable names and the Domain of Analysis values with
+hour for the end of the build. Replace the variable names and the domain of analysis values with
 the ones of your training data.
 
 .. code-block:: python
@@ -111,7 +111,7 @@ Three optional parameters leave problem training data points out of the build in
 failing it. They're all ``False`` by default:
 
 - ``dismiss_data_with_fields_discrepancies``: leaves out data points with missing variables.
-- ``dismiss_data_with_volume_overflow``: leaves out data points outside the Domain of Analysis.
+- ``dismiss_data_with_volume_overflow``: leaves out data points outside the domain of analysis.
 - ``dismiss_data_input_with_nan``: leaves out data points whose model inputs contain NaN values.
 
 To build again with the configuration of the last build, pass

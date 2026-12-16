@@ -1,7 +1,6 @@
-:description: Create and configure the PySimAI client: SimAIClient for SimAI models, GeomAIClient for GeomAI models, the default project and workspace of each, and all the ClientConfig options.
+:description: Create and configure the PySimAI client: SimAIClient for SimAI models, GeomAIClient for GeomAI models, the default project and workspace of each, and the main client options.
 
 .. _configuration:
-.. py:module:: ansys.simai.core.utils.configuration
 
 Configure the PySimAI client
 ============================
@@ -14,13 +13,34 @@ This page shows how to create the client, configure it for SimAI models and for 
 and which configuration options it accepts. To sign in without a browser or run scripts without
 prompts, see :doc:`/getting-started/authenticate`.
 
-Create the client
------------------
+The PySimAI clients
+-------------------
 
-To create a :class:`~ansys.simai.core.client.SimAIClient` instance, pass the configuration
-parameters to its constructor. The ``organization`` parameter is the name of your
+PySimAI has one client for each type of AI model: a
+:class:`~ansys.simai.core.client.SimAIClient` object for SimAI models, and a
+:class:`~ansys.simai.core.data.geomai.client.GeomAIClient` object for GeomAI models. A client
+connects to your :term:`organization` and gives access to the objects of its type of AI model,
+such as its projects, training data, and workspaces, through its directories (for example
+``simai_client.projects``). You create the SimAI client yourself. You get the GeomAI client from
+the SimAI client, which passes it its configuration and its connection.
+
+Configure the SimAI client
+--------------------------
+
+The :class:`~ansys.simai.core.client.SimAIClient` instance is the client for SimAI models. Its
+directories, such as ``simai_client.projects``, ``simai_client.training_data``, and
+``simai_client.workspaces``, give access to the objects of SimAI models.
+
+.. _create_simai_client:
+
+Create the SimAI client
+^^^^^^^^^^^^^^^^^^^^^^^
+
+To create the client for SimAI models, pass the configuration parameters to the constructor of
+:class:`~ansys.simai.core.client.SimAIClient`. The ``organization`` parameter is the name of your
 organization, as it appears in the web app URL, for example
-``https://simai.ansys.com/<organization-name>``.
+``https://simai.ansys.com/<organization-name>``. This example creates the client, then uses it to
+access the projects of your organization:
 
 .. code-block:: python
 
@@ -28,6 +48,7 @@ organization, as it appears in the web app URL, for example
 
     simai_client = asc.SimAIClient(organization="<your_organization>")
 
+    # The client gives access to the objects of your organization, such as its projects
     for project in simai_client.projects.list():
         print(project.name)
 
@@ -36,34 +57,6 @@ that you can sign in. For the other ways to authenticate, see :doc:`/getting-sta
 
 To keep the parameters out of your scripts, store them in a configuration file. For more
 information, see :doc:`/getting-started/use-a-configuration-file`.
-
-Close the client
-^^^^^^^^^^^^^^^^
-
-Use the client as a context manager, or call
-:meth:`~ansys.simai.core.client.SimAIClient.close` when you are done, so that the client
-releases its HTTP connections and its background event listener cleanly:
-
-.. code-block:: python
-
-    import ansys.simai.core as asc
-
-    with asc.SimAIClient(organization="<your_organization>") as simai_client:
-        for project in simai_client.projects.list():
-            print(project.name)
-
-Each client keeps a pool of HTTP connections and a background event stream open for as long
-as it exists. Create one client and reuse it for all the operations of your script, instead of
-creating a new client inside a loop, so that connections don't accumulate. The GeomAI client
-shares the connections of the SimAI client that created it, so closing the SimAI client
-closes both.
-
-Configure the client for SimAI models
--------------------------------------
-
-The :class:`~ansys.simai.core.client.SimAIClient` instance is the client for SimAI models. Its
-directories, such as ``simai_client.projects``, ``simai_client.training_data``, and
-``simai_client.workspaces``, give access to the objects of SimAI models.
 
 Set a default project and workspace
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -85,14 +78,27 @@ project and workspace when you create the client, pass their names:
 To change them later, call :meth:`~ansys.simai.core.client.SimAIClient.set_current_project`
 and :meth:`~ansys.simai.core.client.SimAIClient.set_current_workspace`.
 
-Configure the client for GeomAI models
---------------------------------------
+Configure the GeomAI client
+---------------------------
 
-GeomAI models have their own client, :class:`~ansys.simai.core.data.geomai.client.GeomAIClient`.
-You don't create it yourself: you get it from the ``geomai`` property of the
-:class:`~ansys.simai.core.client.SimAIClient` object, which passes it its configuration. The
-GeomAI client has its own directories (``geomai_client.projects``, ``geomai_client.models``,
-and so on) and its own current project and current workspace:
+The :class:`~ansys.simai.core.data.geomai.client.GeomAIClient` instance is the client for GeomAI
+models. Its directories, such as ``geomai_client.projects``, ``geomai_client.training_data``, and
+``geomai_client.models``, give access to the objects of GeomAI models. It has its own current
+project and current workspace. The projects, training data, and workspaces of GeomAI models are
+separate from those of SimAI models. For details, see
+:doc:`/getting-started/overview/architecture`.
+
+.. _create_geomai_client:
+
+Create the GeomAI client
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+You don't create the GeomAI client yourself. You get it from the ``geomai`` property of the
+:class:`~ansys.simai.core.client.SimAIClient` object, which passes it its configuration and its
+connection.
+
+This example gets the client, then uses it to access the projects of GeomAI models in your
+organization:
 
 .. code-block:: python
 
@@ -102,11 +108,10 @@ and so on) and its own current project and current workspace:
 
     # GeomAI models have their own client, created from the PySimAI client
     geomai_client = simai_client.geomai
+
+    # The client gives access to the objects of GeomAI models, such as their projects
     for project in geomai_client.projects.list():
         print(project.name)
-
-The projects, training data, and workspaces of GeomAI models are separate from those of SimAI
-models. For details, see :doc:`/getting-started/overview/architecture`.
 
 Set a default GeomAI project and workspace
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -131,11 +136,52 @@ and
 :meth:`GeomAIClient.set_current_workspace() <ansys.simai.core.data.geomai.client.GeomAIClient.set_current_workspace>`
 on ``simai_client.geomai``.
 
+.. _close_the_client:
+
+Close the client
+----------------
+
+A client keeps a pool of HTTP connections and a background event stream open for as long as it
+exists. The GeomAI client shares the connections of the SimAI client that created it, so closing
+the SimAI client closes both clients. Create one client and reuse it for all the operations of
+your script, instead of creating a new client inside a loop, so that connections don't
+accumulate. When you are done, close the client with
+:meth:`~ansys.simai.core.client.SimAIClient.close` to release its connections and its event
+stream:
+
+.. code-block:: python
+
+    import ansys.simai.core as asc
+
+    # Create the client once, outside any loop
+    simai_client = asc.SimAIClient(organization="<your_organization>")
+
+    # Use the client for all the operations of your script
+    for project in simai_client.projects.list():
+        print(project.name)
+
+    # Close the client when you are done
+    simai_client.close()
+
+You can also use the client as a context manager. It then closes itself when the ``with`` block
+ends:
+
+.. code-block:: python
+
+    import ansys.simai.core as asc
+
+    # Create the client once, outside any loop
+    with asc.SimAIClient(organization="<your_organization>") as simai_client:
+        # Use the client inside the block
+        for project in simai_client.projects.list():
+            print(project.name)
+    # The client is closed here
+
 Configuration options
 ---------------------
 
-The :class:`~ansys.simai.core.client.SimAIClient` constructor accepts the options of
-``ClientConfig``. These are the options you use most often:
+The :class:`~ansys.simai.core.client.SimAIClient` constructor accepts configuration options.
+These are the options you use most often:
 
 .. list-table::
    :header-rows: 1
@@ -157,21 +203,16 @@ The :class:`~ansys.simai.core.client.SimAIClient` constructor accepts the option
    * - ``https_proxy``, ``tls_ca_bundle``
      - Proxy URL and TLS certificate settings. See :doc:`/getting-started/work-behind-a-proxy`.
 
-.. dropdown:: All the configuration options of ClientConfig
-
-   .. autopydantic_model:: ClientConfig
-     :model-show-config-summary: False
-     :model-show-validator-summary: False
-     :model-show-json: False
-     :model-show-field-summary: False
-     :model-show-validator-members: False
-     :field-list-validators: False
+For all the options, their default values, and what they do, see
+:doc:`/user-guide/common-tasks/client-options`.
 
 Expected result when you configure the PySimAI client
 -----------------------------------------------------
 
-The code in "Create the client" prints the names of the projects of SimAI models in your
-organization. The code in "Configure the client for GeomAI models" prints the names of the
+The code in :ref:`Create the SimAI client <create_simai_client>` prints the names of the projects
+of SimAI models in your organization.
+
+The code in :ref:`Create the GeomAI client <create_geomai_client>` prints the names of the
 projects of GeomAI models.
 
 Errors when you configure the PySimAI client
@@ -200,6 +241,7 @@ More about how to configure the PySimAI client
 
 - :class:`~ansys.simai.core.client.SimAIClient`
 - :class:`~ansys.simai.core.data.geomai.client.GeomAIClient`
+- :doc:`/user-guide/common-tasks/client-options`
 - :doc:`/getting-started/authenticate`
 - :doc:`/getting-started/use-a-configuration-file`
 - :doc:`/getting-started/work-behind-a-proxy`

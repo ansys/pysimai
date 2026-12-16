@@ -62,12 +62,26 @@ user, use an :ref:`offline token <offline_tokens>` or an :ref:`access token <acc
 
 The ``credentials`` parameter accepts these options:
 
-.. autopydantic_model:: Credentials
-  :model-show-config-summary: False
-  :model-show-validator-summary: False
-  :model-show-validator-members: False
-  :model-show-json: False
-  :field-list-validators: False
+.. list-table::
+   :header-rows: 1
+   :widths: 20 20 60
+
+   * - Key
+     - Required
+     - Description
+   * - ``username``
+     - Yes
+     - Your user name. In interactive mode, the client prompts you for it when it's missing.
+   * - ``password``
+     - Yes
+     - Your password. In interactive mode, the client prompts you for it when it's missing.
+   * - ``totp_enabled``
+     - No
+     - Set it to ``True`` when your account uses two-factor authentication. The client then
+       prompts you for the one-time password, unless you pass ``totp``.
+   * - ``totp``
+     - If ``totp_enabled`` is ``True``
+     - The one-time password of your two-factor authentication.
 
 .. _Interactive mode:
 
@@ -88,9 +102,8 @@ Authenticate with an offline token
 
 An offline token is a long-lived authentication token for non-interactive authentication.
 Unlike session tokens, it doesn't expire with the session, so it suits server-side scripts and
-automated workflows. For CI pipelines that obtain a short-lived token through OIDC (for
-example, GitHub Actions federated with Keycloak), use an :ref:`access token <access_tokens>`
-instead.
+automated workflows. For CI pipelines that obtain a short-lived token through OIDC, use an
+:ref:`access token <access_tokens>` instead.
 
 Generate an offline token
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -165,8 +178,7 @@ Authenticate with an access token
 ---------------------------------
 
 An access token is a short-lived OIDC bearer token issued before the script runs. It suits
-CI/CD pipelines where an earlier step already obtained a token, for example GitHub Actions
-OIDC exchanged with Keycloak. PySimAI doesn't refresh access tokens: when the token expires,
+CI/CD pipelines where an earlier step already obtained a token. PySimAI doesn't refresh access tokens: when the token expires,
 get a new one from your CI login step.
 
 Pass the token when you create the client:
