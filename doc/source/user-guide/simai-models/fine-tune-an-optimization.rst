@@ -11,7 +11,7 @@ Fine-tune a non-parametric optimization
 
 All the parameters on this page are optional. Without them, the optimization still runs and
 deforms the baseline geometry inside the bounding boxes. Use them to make the deformation
-symmetrical, to set how fine it is, or to restrict it to some parts of the geometry. For the
+symmetrical, to set how fine it's, or to restrict it to some parts of the geometry. For the
 required parameters, see :doc:`/user-guide/simai-models/set-up-an-optimization`. To run the
 optimization, see :doc:`/user-guide/simai-models/optimize-a-design`.
 
@@ -62,7 +62,7 @@ mutually exclusive:
 Set the detail level
 --------------------
 
-The ``detail_level`` parameter sets how much deformation can be applied to the geometry. It is an
+The ``detail_level`` parameter sets how much deformation can be applied to the geometry. It's an
 integer from 1 to 10:
 
 - Low values give coarse deformations with only rough shape changes.
@@ -73,10 +73,10 @@ bounding box. With several bounding boxes, each box gets the same amount of defo
 
 .. warning::
 
-   The total number of points to deform cannot be greater than 6x10⁷.
+   The total number of points to deform can't be greater than 6x10⁷.
 
 Depending on the baseline geometry and the bounding boxes, some values of ``detail_level``
-cannot be reached. In those cases, the error gives the accepted range:
+can't be reached. In those cases, the error gives the accepted range:
 
 - If the value is too low:
 
@@ -104,7 +104,7 @@ dictionary with the same keys:
 - ``part_ids``: the IDs of the parts to deform, as a list of integers. They must match a cell
   field of the baseline geometry named exactly ``PartId``.
 - ``continuity_constraint``: how much the continuity at the interface between deformed and
-  non-deformed parts is enforced, from 0 to 1 included. At 0, the continuity is not constrained.
+  non-deformed parts is enforced, from 0 to 1 included. At 0, the continuity isn't constrained.
   At 1, the continuity enforcement is at its maximum.
 
 .. code-block:: python
@@ -143,7 +143,7 @@ Errors when you fine-tune a non-parametric optimization
      - Cause
      - Fix
    * - :class:`~ansys.simai.core.errors.InvalidArguments`
-     - Both ``symmetries`` and ``axial_symmetry`` are set, ``axial_symmetry`` is not ``"x"``,
+     - Both ``symmetries`` and ``axial_symmetry`` are set, ``axial_symmetry`` isn't ``"x"``,
        ``"y"``, or ``"z"``, or ``part_morphing`` is neither an
        ``OptimizationPartMorphingSchema`` object nor a dictionary.
      - Fix the parameter named in the message.

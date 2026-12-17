@@ -130,7 +130,7 @@ Upload a training data point part by part
 To control which files you upload, or to follow the progress of each upload, upload the training
 data parts one by one with
 :meth:`TrainingData.upload_part() <ansys.simai.core.data.training_data.TrainingData.upload_part>`.
-Each call uploads one file of the simulation folder as one training data part. PySimAI cannot know
+Each call uploads one file of the simulation folder as one training data part. PySimAI can't know
 which part is the last one, so call
 :meth:`~ansys.simai.core.data.training_data.TrainingData.extract_data` after the last part to
 request the extraction of the data from the uploaded parts. ``upload_folder()`` does this for you.

@@ -7,7 +7,7 @@ Configure a SimAI model
 
 **Applies to:** SimAI models
 
-Define what a SimAI model learns and how it is built with a
+Define what a SimAI model learns and how it's built with a
 :class:`~ansys.simai.core.data.model_configuration.ModelConfiguration` object: its model inputs
 (:class:`~ansys.simai.core.data.model_configuration.ModelInput`), model outputs
 (:class:`~ansys.simai.core.data.model_configuration.ModelOutput`), global coefficients, domain of
@@ -100,7 +100,7 @@ project, which is the training data point stored in ``project.sample``. List the
   ``volume`` variables, and the ``scalars``, that the SimAI model learns to predict. Volume
   variables need a volume file in the training data.
 - :class:`~ansys.simai.core.data.model_configuration.PostProcessInput` takes the ``surface``
-  variables that the SimAI model does not learn but that you need for the computation of global
+  variables that the SimAI model doesn't learn but that you need for the computation of global
   coefficients, or for postprocessing that you perform outside the platform after a prediction.
   Pass it with the ``pp_input`` parameter of ``ModelConfiguration``.
 
@@ -111,7 +111,7 @@ project, which is the training data point stored in ``project.sample``. List the
    pp_input = PostProcessInput(surface=["<your_postprocessing_input_variable>"])
 
 ``ModelConfiguration`` checks the variables against the reference sample when you create it, and
-raises :class:`~ansys.simai.core.errors.ProcessingError` if a variable does not exist there.
+raises :class:`~ansys.simai.core.errors.ProcessingError` if a variable doesn't exist there.
 
 Define the global coefficients
 ------------------------------
@@ -121,7 +121,7 @@ drag or a lift, from a formula. Define each one with a
 :class:`~ansys.simai.core.data.model_configuration.GlobalCoefficientDefinition` object:
 
 - ``formula``: the formula, for example ``"integral(Pressure)"`` or ``"max(Pressure)"``.
-- ``name``: the name of the global coefficient. It cannot be the name of an output scalar.
+- ``name``: the name of the global coefficient. It can't be the name of an output scalar.
 - ``gc_location``: ``"cells"`` (default) or ``"points"``.
 
 You can also pass a ``(formula, name)`` tuple, such as ``("max(Pressure)", "maxpress")``.
@@ -182,7 +182,7 @@ reference sample or if the formula fails.
 
 .. warning::
 
-   ``process_gc_formula()`` does not check that the variables of the formula are model inputs,
+   ``process_gc_formula()`` doesn't check that the variables of the formula are model inputs,
    model outputs, or postprocessing inputs of your model configuration. ``ModelConfiguration``
    checks it when you set the global coefficients and when the model build starts, and raises
    :class:`~ansys.simai.core.errors.ProcessingError` otherwise. Make sure the variables are in the
@@ -225,7 +225,7 @@ The ``build_preset`` parameter sets the build setting and, for production mode, 
      - Build
    * - ``"debug"``
      - Debug mode: less than 30 minutes, only four training data points. Checks that the model
-       configuration works. Do not use the SimAI model for production purposes.
+       configuration works. Don't use the SimAI model for production purposes.
    * - ``"1_day"``
      - Production mode, up to 24 hours of training (50,000 iterations), for up to 50,000
        training data points.
@@ -240,7 +240,7 @@ Always set ``build_preset`` explicitly when you want to train a model for produc
 when you omit it, the ``ModelConfiguration`` constructor uses ``"debug"``. Any other value than
 the four above raises :class:`~ansys.simai.core.errors.InvalidArguments`.
 
-Each iteration processes one training data point, so a build should not have more training data
+Each iteration processes one training data point, so a build shouldn't have more training data
 points than iterations. If your project has more training data points, choose a longer build
 duration, or discard the data that is less relevant to your study or redundant. For more
 information, see :doc:`/user-guide/simai-models/build-settings`.
@@ -281,12 +281,12 @@ Errors when you configure a SimAI model
      - Cause
      - Fix
    * - :class:`~ansys.simai.core.errors.ProcessingError`
-     - A variable does not exist in the reference sample, a global coefficient has the name of an
+     - A variable doesn't exist in the reference sample, a global coefficient has the name of an
        output scalar, a formula fails, or the project has no reference sample.
      - Check the names with ``project.get_variables()`` and the formula with
        ``project.process_gc_formula()``.
    * - :class:`~ansys.simai.core.errors.InvalidArguments`
-     - ``build_preset`` is not one of ``debug``, ``1_day``, ``2_days``, ``7_days``, a domain of
+     - ``build_preset`` isn't one of ``debug``, ``1_day``, ``2_days``, ``7_days``, a domain of
        analysis value or length is out of range, or, when the model build starts, a domain of
        analysis axis is missing.
      - Use an accepted value and set the three axes.

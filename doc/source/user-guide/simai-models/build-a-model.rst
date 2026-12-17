@@ -184,8 +184,8 @@ Errors when you build a SimAI model
      - Cause
      - Fix
    * - :class:`~ansys.simai.core.errors.InvalidArguments`
-     - The project can't be trained, the model configuration has no project, or a Domain of
-       Analysis axis is missing.
+     - The project can't be trained, the model configuration has no project, or a domain of
+       analysis axis is missing.
      - Read ``project.is_trainable().reason`` and fix the project or the configuration.
    * - :class:`~ansys.simai.core.errors.ProcessingError`
      - ``wait()``: the model build failed. ``cancel_build()``: no build is in progress.

@@ -121,7 +121,7 @@ of the geometry, with each minimum less than its maximum. You can get them from 
    bounding_boxes = [[-0.07, 0.15, -0.06, 0.12, -0.09, 0.15]]
 
 Start with boxes that cover the areas most likely to improve the performance. If the results
-do not improve, make the boxes larger for more flexibility, or add boxes for finer control.
+don't improve, make the boxes larger for more flexibility, or add boxes for finer control.
 
 .. tip::
 
@@ -144,8 +144,8 @@ Examples of bounding boxes:
 Set the maximum displacement
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The ``max_displacement`` parameter limits the deformation in each bounding box. It is required for
-a server-side optimization and optional for a legacy one. It is computed from the baseline
+The ``max_displacement`` parameter limits the deformation in each bounding box. It's required for
+a server-side optimization and optional for a legacy one. It's computed from the baseline
 geometry and applies to the whole optimization.
 
 Pass one value per bounding box, in the same order as the bounding boxes. The example
@@ -235,7 +235,7 @@ as you need.
 
 If you pass no ``offline_token`` and the client configuration defines none, a server-side
 optimization raises :class:`~ansys.simai.core.errors.InvalidArguments`. A legacy optimization
-does not use the token. For more information on tokens, see :ref:`current_user`.
+doesn't use the token. For more information on tokens, see :ref:`current_user`.
 
 Expected result when you run the script
 ---------------------------------------

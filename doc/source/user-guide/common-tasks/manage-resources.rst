@@ -14,7 +14,7 @@ model.
 
 .. warning::
 
-   Deletion is permanent. PySimAI doesn't ask for confirmation, and you cannot restore a deleted
+   Deletion is permanent. PySimAI doesn't ask for confirmation, and you can't restore a deleted
    object. Training data is shared by all the users and projects of your organization, so
    deleting a training data point removes it for everyone.
 

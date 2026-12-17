@@ -16,7 +16,7 @@ Identify your organization and your default objects
 ---------------------------------------------------
 
 ``organization``
-   Name of your organization, as it appears in the web app URL. It is the only required option.
+   Name of your organization, as it appears in the web app URL. It's the only required option.
    When you don't set it and the client is interactive, the client prompts you for it.
 
 ``project`` and ``workspace``

@@ -40,7 +40,7 @@ The build setting is the type of build: debug mode or production mode.
 Debug mode
    A debug build lasts less than 30 minutes and uses only four training data points. Use it to
    check that the model configuration results in a model with the behavior you expect, before you
-   start a longer production build. Do not use a model built in debug mode for production
+   start a longer production build. Don't use a model built in debug mode for production
    purposes.
 
 Production mode
@@ -51,7 +51,7 @@ Build duration and iterations
 -----------------------------
 
 The build duration is the maximum duration of the training step of a production build. It
-does not include the other steps of the build.
+doesn't include the other steps of the build.
 
 During training, the model runs iterations. Each iteration processes one training data point,
 and the build duration sets the number of iterations:
@@ -73,7 +73,7 @@ and the build duration sets the number of iterations:
      - 400,000
      - ``7_days``
 
-A build should not have more training data points than iterations. For example, with more than
+A build shouldn't have more training data points than iterations. For example, with more than
 50,000 training data points, choose a build duration of up to 48 hours or up to 7 days, or
 discard the data that is less relevant to your study or redundant.
 

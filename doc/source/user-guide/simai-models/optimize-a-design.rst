@@ -177,7 +177,7 @@ Errors when you optimize a design with a SimAI model
      - The message names the invalid parameter: missing offline token or ``max_displacement`` for
        a server-side optimization, ``max_displacement`` with a different number of items than
        ``bounding_boxes``, both or neither of ``minimize`` and ``maximize``, a bounding box that
-       is not six numbers in increasing order, or ``n_iters`` that is not a positive integer.
+       isn't six numbers in increasing order, or ``n_iters`` that isn't a positive integer.
      - Fix the parameter named in the message.
    * - :class:`~ansys.simai.core.errors.ProcessingError`
      - The server-side optimization failed.

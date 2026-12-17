@@ -93,7 +93,7 @@ Upload a geometry
 A geometry is the 3D surface mesh of a design. Upload it with ``simai_client.geometries.upload()``. The accepted formats are:
 
 - VTP format (``.vtp``) is recommended.
-- STL format (``.stl``) works only in the workspace of a SimAI model.
+- STL format (``.stl``) is accepted for geometries, but not for SimAI training data.
 - Use a ZIP archive file (``.zip``) to upload a geometry made of several STL files.
 
 The ``file`` parameter is a path or a ``(file, name)`` tuple. The ``metadata`` parameter adds

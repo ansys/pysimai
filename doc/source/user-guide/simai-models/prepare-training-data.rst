@@ -94,7 +94,7 @@ The :meth:`~ansys.simai.core.data.training_data.TrainingData.upload_folder` meth
 last file is uploaded, so it requests this extraction for you.
 
 If you upload the training data parts one by one with
-:meth:`~ansys.simai.core.data.training_data.TrainingData.upload_part`, PySimAI cannot know which
+:meth:`~ansys.simai.core.data.training_data.TrainingData.upload_part`, PySimAI can't know which
 part is the last one. Call
 :meth:`~ansys.simai.core.data.training_data.TrainingData.extract_data` yourself after the last
 part. For more information, see :doc:`/user-guide/simai-models/upload-training-data`.
