@@ -152,7 +152,7 @@ of a trained GeomAI model. The geometry doesn't need to be part of the training 
    latent_parameters = projection.get_latent_parameters()
 
 A geometry uploaded for projection must meet the same requirements as training data: a ``.vtp`` or
-``.stl`` file with a watertight, manifold surface and no self-intersections. For more information,
+``.stl`` file with a watertight, manifold surface and no self-penetration. For more information,
 see :ref:`geometry_requirements`. If the geometry is invalid, its processing fails and Ansys SimAI
 marks it as invalid.
 
