@@ -57,7 +57,7 @@ Concepts common to both types of AI model
    model build
       The process that trains an AI model from the training data and the model configuration of
       a project. Each successful model build creates a :term:`workspace`. For a SimAI model, it
-      runs in four steps: analyzing the configuration, preprocessing the data, training the
+      runs in four steps: analyzing the configuration, transforming the data, training the
       model, and deploying the model. Deployment produces the :term:`Model Evaluation Report`
       and creates the workspace. PySimAI classes:
       :class:`~ansys.simai.core.data.models.Model` for SimAI models,
@@ -154,7 +154,7 @@ SimAI models
 
    build duration
       The maximum duration of the training step of a :term:`model build` in
-      :term:`production mode`: up to 24 hours (100,000 iterations), up to 48 hours (200,000
+      :term:`production mode`: up to 24 hours (50,000 iterations), up to 48 hours (100,000
       iterations), or up to 7 days (400,000 iterations). It doesn't include the other steps of
       the build. A build shouldn't have more training data points than iterations. In PySimAI,
       the ``build_preset`` parameter of
@@ -206,7 +206,7 @@ SimAI models
 
    iteration
       One step of the training of a SimAI model, in which the model processes one training data
-      point. A production build runs 100,000, 200,000, or 400,000 iterations, depending on its
+      point. A production build runs 50,000, 100,000, or 400,000 iterations, depending on its
       :term:`build duration`. SimAI models use iterations, not epochs.
 
    model input

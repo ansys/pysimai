@@ -15,16 +15,13 @@ Start a model build from a
 with :meth:`Model.wait() <ansys.simai.core.data.models.Model.wait>`, and cancel it with
 :meth:`Project.cancel_build() <ansys.simai.core.data.projects.Project.cancel_build>`.
 
-.. note::
-
-   Building a model with PySimAI is still experimental and subject to API changes.
-
 Script to build a SimAI model
 -----------------------------
 
-This script checks that the project can be trained, starts a debug build, and waits up to one
-hour for the end of the build. Replace the variable names and the domain of analysis values with
-the ones of your training data.
+This script builds a model with the configuration set in
+:doc:`/user-guide/simai-models/configure-a-model`. It checks that the project can be trained,
+starts a debug build, and waits up to one hour for the end of the build. Replace the variable
+names and the domain of analysis values with the ones of your training data.
 
 .. code-block:: python
 
@@ -107,7 +104,7 @@ SimAI:
 
    model = simai_client.models.build(model_configuration)
 
-Three optional parameters leave problem training data points out of the build instead of
+Three optional parameters discard problematic training data points out of the build instead of
 failing it. They're all ``False`` by default:
 
 - ``dismiss_data_with_fields_discrepancies``: leaves out data points with missing variables.
@@ -120,12 +117,8 @@ To build again with the configuration of the last build, pass
 Follow the model build
 ----------------------
 
-A model build runs in four steps: analyzing the configuration, preprocessing the data, training
-the model, and deploying the model. Deployment generates the Model Evaluation Report and creates
-the workspace of the SimAI model.
-
-Call ``model.wait()`` to block until the build ends. Use the ``timeout`` parameter, in seconds,
-because a production build can last days:
+Call ``model.wait()`` to block until the model build ends. Since a production build can last
+days, consider using the ``timeout`` parameter, in seconds.
 
 - ``wait()`` returns ``True`` when the build has finished.
 - ``wait()`` returns ``False`` when the timeout is reached and the build is still running.
@@ -144,11 +137,11 @@ The ``build_preset`` parameter of the model configuration sets the build setting
   checks that the model configuration works before a longer production build. Don't use a SimAI
   model built in debug mode for production purposes.
 - Production mode gives an accurate SimAI model for predictions. Its build duration is the maximum
-  duration of the training step: ``"1_day"`` (up to 24 hours, 100,000 iterations), ``"2_days"``
-  (up to 48 hours, 200,000 iterations, the default build duration), or ``"7_days"`` (up to 7 days,
+  duration of the training step: ``"1_day"`` (up to 24 hours, 50,000 iterations), ``"2_days"``
+  (up to 48 hours, 100,000 iterations, the default build duration), or ``"7_days"`` (up to 7 days,
   400,000 iterations).
 
-The build duration doesn't include the other steps. Preprocessing takes longer with more training
+The build duration doesn't include the other steps. Transforming the data takes longer with more training
 data points, and deployment takes longer with more data points in the test subset, because the
 Model Evaluation Report takes more time to generate.
 
