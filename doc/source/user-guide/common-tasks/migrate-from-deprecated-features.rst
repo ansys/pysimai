@@ -115,7 +115,7 @@ in a future release.
      - SimAI models
      - 0.3.6
    * - :meth:`GeomAIPredictionDirectory.sample() <ansys.simai.core.data.geomai.predictions.GeomAIPredictionDirectory.sample>`
-     - Beta feature, likely to be recast or retired by December 2026. Don't use it in a
+     - Beta feature, likely to be recast or retired. Don't use it in a
        production workflow.
      - GeomAI models
      - 0.4.9
