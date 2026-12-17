@@ -47,6 +47,13 @@ downloads its surface fields as a VTP file and its global coefficients as an Exc
 How postprocessing methods work
 -------------------------------
 
+.. note::
+
+   The list of postprocessings depends on the version of the SimAI model.
+
+   Ansys SimAI can add, change, or remove postprocessings as the product develops, so the
+   postprocessings available for your SimAI model depend on when you trained it.
+
 Each method of ``prediction.post`` is non-blocking. It starts the postprocessing on the first call
 and returns the postprocessing object right away. Later calls with the same parameters return the
 same postprocessing without running it again.
@@ -57,9 +64,11 @@ same postprocessing without running it again.
 - ``run=False`` gets an existing postprocessing without computing it, and returns ``None`` if it
   doesn't exist yet: ``prediction.post.surface_vtp(run=False)``.
 
-To run postprocessings on many predictions, request them all before you read any data, or use a
-selection. For more information, see :doc:`/user-guide/common-tasks/work-asynchronously` and
-:doc:`/user-guide/simai-models/explore-predictions-with-selections`.
+.. tip::
+
+   To run postprocessings on many predictions, request them all before you read any data, or use
+   a selection. For more information, see :doc:`/user-guide/common-tasks/work-asynchronously` and
+   :doc:`/user-guide/simai-models/explore-predictions-with-selections`.
 
 Get the global coefficients
 ---------------------------

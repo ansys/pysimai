@@ -90,11 +90,11 @@ physical quantities in one dictionary.
 Upload a geometry
 -----------------
 
-A geometry is the 3D surface mesh of a design. Upload it with ``simai_client.geometries.upload()``:
+A geometry is the 3D surface mesh of a design. Upload it with ``simai_client.geometries.upload()``. The accepted formats are:
 
 - VTP format (``.vtp``) is recommended.
 - STL format (``.stl``) works only in the workspace of a SimAI model.
-- To upload a geometry made of several STL files, put them in one ZIP archive (``.zip``).
+- Use a ZIP archive file (``.zip``) to upload a geometry made of several STL files.
 
 The ``file`` parameter is a path or a ``(file, name)`` tuple. The ``metadata`` parameter adds
 key-value pairs to the geometry, which you can filter on later. Lists and nested objects aren't
@@ -141,7 +141,7 @@ The confidence score shows how familiar a prediction is to the SimAI model compa
 training data. It isn't a measure of accuracy:
 
 - ``prediction.confidence_score`` is ``"high"`` or ``"low"``.
-- ``prediction.raw_confidence_score`` is the value from 0 to 1.
+- ``prediction.raw_confidence_score`` is its value from 0 to 1.
 
 Both properties block until the prediction is ready.
 
