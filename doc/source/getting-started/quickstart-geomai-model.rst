@@ -42,7 +42,7 @@ on four training data points for one epoch: use it to check your setup, not for 
     from ansys.simai.core.data.geomai.predictions import GeomAIPredictionConfiguration
     from ansys.simai.core.errors import ProcessingError
 
-    GEOMETRIES_PATH = "<path_to_your_geometries>"
+    DATASET_PATH = "<path_to_your_geometries>"
     OUTPUT_DIR = "<path_to_output_folder>"
     NUM_GEOMETRIES = 5
 
@@ -55,11 +55,11 @@ on four training data points for one epoch: use it to check your setup, not for 
     # Step 2: Upload the training data
     # Upload one training data point for each geometry file
     uploaded_training_data = []
-    for file_name in sorted(os.listdir(GEOMETRIES_PATH)):
+    for file_name in sorted(os.listdir(DATASET_PATH)):
         if not file_name.lower().endswith((".vtp", ".stl")):
             continue
         training_data = geomai_client.training_data.create_from_file(
-            file=os.path.join(GEOMETRIES_PATH, file_name), project=project
+            file=os.path.join(DATASET_PATH, file_name), project=project
         )
         uploaded_training_data.append(training_data)
 
@@ -125,11 +125,11 @@ the extraction and raises :class:`~ansys.simai.core.errors.ProcessingError` if i
 .. code-block:: python
 
     uploaded_training_data = []
-    for file_name in sorted(os.listdir(GEOMETRIES_PATH)):
+    for file_name in sorted(os.listdir(DATASET_PATH)):
         if not file_name.lower().endswith((".vtp", ".stl")):
             continue
         training_data = geomai_client.training_data.create_from_file(
-            file=os.path.join(GEOMETRIES_PATH, file_name), project=project
+            file=os.path.join(DATASET_PATH, file_name), project=project
         )
         uploaded_training_data.append(training_data)
 
@@ -204,7 +204,7 @@ distribution.
         predictions.append(geomai_client.predictions.run(prediction_configuration, workspace))
 
 For other ways to choose latent parameters, see :doc:`/user-guide/geomai-models/generate-geometries` and
-:doc:`/user-guide/geomai-models/interpolate-and-project`.
+:doc:`/user-guide/geomai-models/interpolate-geometries`.
 
 Download the generated geometries
 ---------------------------------

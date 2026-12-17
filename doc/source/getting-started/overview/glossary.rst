@@ -307,8 +307,6 @@ GeomAI models
       values and how to choose, see :ref:`geomai_models_build_preset`. The build presets of GeomAI
       models differ from the ``build_preset`` values of SimAI models: see :term:`build setting`.
 
-      .. TODO: confirm what the debug build preset does for GeomAI models with the product team.
-
    epoch
       One pass of a GeomAI model over the whole training data during a model build. Set the
       number of epochs with the ``nb_epochs`` parameter of

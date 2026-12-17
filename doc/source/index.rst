@@ -119,7 +119,7 @@ What do you want to do?
         Generate new geometries from the latent space of a trained GeomAI model.
 
     .. grid-item-card:: :octicon:`git-compare` Interpolate and project geometries
-        :link: /user-guide/geomai-models/interpolate-and-project
+        :link: /user-guide/geomai-models/interpolate-geometries
         :link-type: doc
 
         Interpolate between two geometries in the latent space, or project a geometry onto it.
