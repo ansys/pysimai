@@ -57,8 +57,7 @@ Download the Model Evaluation Report
 ------------------------------------
 
 After the build, Ansys SimAI produces a Model Evaluation Report for the GeomAI model. For a
-GeomAI model, it's a ZIP file. For a SimAI model, it's a PDF file: see
-:doc:`/user-guide/simai-models/evaluate-a-model`.
+GeomAI model, it's a ZIP file.
 
 Get the workspace and call ``download_model_evaluation_report()``. The method writes the ZIP file
 to the path that you pass. Without a path, it returns a binary file object.
