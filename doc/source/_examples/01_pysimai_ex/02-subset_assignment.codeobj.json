@@ -1,0 +1,20 @@
+{
+ "SubsetEnum.TEST": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core.data.types.SubsetEnum",
+   "module_short": "ansys.simai.core.data.types.SubsetEnum",
+   "name": "TEST"
+  }
+ ],
+ "asc.from_config": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core",
+   "module_short": "ansys.simai.core",
+   "name": "from_config"
+  }
+ ]
+}

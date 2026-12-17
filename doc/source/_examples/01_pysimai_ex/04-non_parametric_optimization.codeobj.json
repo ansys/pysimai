@@ -1,0 +1,173 @@
+{
+ "Optimization": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core.data.optimizations",
+   "module_short": "ansys.simai.core.data.optimizations",
+   "name": "Optimization"
+  }
+ ],
+ "OptimizationPartMorphingSchema": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core.data.optimizations",
+   "module_short": "ansys.simai.core.data.optimizations",
+   "name": "OptimizationPartMorphingSchema"
+  }
+ ],
+ "Prediction": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core.data.predictions",
+   "module_short": "ansys.simai.core.data.predictions",
+   "name": "Prediction"
+  }
+ ],
+ "asc.SimAIClient": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core",
+   "module_short": "ansys.simai.core",
+   "name": "SimAIClient"
+  }
+ ],
+ "iio.imread": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "imageio.v3",
+   "module_short": "imageio.v3",
+   "name": "imread"
+  }
+ ],
+ "iio.imwrite": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "imageio.v3",
+   "module_short": "imageio.v3",
+   "name": "imwrite"
+  }
+ ],
+ "np.array": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "numpy",
+   "module_short": "numpy",
+   "name": "array"
+  }
+ ],
+ "np.linalg.norm": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "numpy.linalg",
+   "module_short": "numpy.linalg",
+   "name": "norm"
+  }
+ ],
+ "os.makedirs": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "os",
+   "module_short": "os",
+   "name": "makedirs"
+  }
+ ],
+ "os.path.basename": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "os.path",
+   "module_short": "os.path",
+   "name": "basename"
+  }
+ ],
+ "os.path.exists": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "os.path",
+   "module_short": "os.path",
+   "name": "exists"
+  }
+ ],
+ "os.path.splitext": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "os.path",
+   "module_short": "os.path",
+   "name": "splitext"
+  }
+ ],
+ "plt.savefig": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "matplotlib.pyplot",
+   "module_short": "matplotlib.pyplot",
+   "name": "savefig"
+  }
+ ],
+ "plt.show": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "matplotlib.pyplot",
+   "module_short": "matplotlib.pyplot",
+   "name": "show"
+  }
+ ],
+ "plt.subplots": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "matplotlib.pyplot",
+   "module_short": "matplotlib.pyplot",
+   "name": "subplots"
+  }
+ ],
+ "plt.tight_layout": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "matplotlib.pyplot",
+   "module_short": "matplotlib.pyplot",
+   "name": "tight_layout"
+  }
+ ],
+ "pv.Cube": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "pyvista",
+   "module_short": "pyvista",
+   "name": "Cube"
+  }
+ ],
+ "pv.Plotter": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "pyvista",
+   "module_short": "pyvista",
+   "name": "Plotter"
+  }
+ ],
+ "pv.read": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "pyvista",
+   "module_short": "pyvista",
+   "name": "read"
+  }
+ ]
+}

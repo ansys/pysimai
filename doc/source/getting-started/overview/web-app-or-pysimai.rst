@@ -16,8 +16,8 @@ The web app
 -----------
 
 The web app is for users who don't write code: simulation and methods engineers who build models
-in projects, and simulation experts and designers who run predictions in workspaces. It needs no
-programming knowledge. For its documentation, see the
+in projects, and simulation experts and designers who run predictions in workspaces. For its
+documentation, see the
 `Ansys SimAI User's guide <https://ansyshelp.ansys.com/public/account/secured?returnURL=%2Fpublic%2FViews%2FSecured%2FSimAI%2Fv000%2Fen%2FSimAI_ug%2Findex.html>`_.
 
 PySimAI

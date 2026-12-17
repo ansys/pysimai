@@ -81,9 +81,10 @@ For a server-side optimization, you also need a maximum displacement and an offl
 Choose the baseline geometry
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The baseline geometry (``geometry`` parameter) is the foundation of the optimization. Choose a
-geometry that is representative of your training data, so that the optimization produces relevant
-results. It must be a geometry of the workspace that has been used to build the SimAI model.
+The baseline geometry (``geometry`` parameter) is the geometry that the optimization deforms.
+Choose a geometry that is representative of your training data, so that the optimization produces
+relevant results. It must be a geometry of the workspace that has been used to build the SimAI
+model.
 
 The accepted geometry formats are ``vtp``, ``stl``, ``zip``, and ``cgns``. Upload the geometry to
 your workspace with ``simai_client.geometries.upload()`` and wait until Ansys SimAI has processed

@@ -1,0 +1,56 @@
+{
+ "DomainOfAnalysis": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core.data.model_configuration",
+   "module_short": "ansys.simai.core.data.model_configuration",
+   "name": "DomainOfAnalysis"
+  }
+ ],
+ "GlobalCoefficientDefinition": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core.data.model_configuration",
+   "module_short": "ansys.simai.core.data.model_configuration",
+   "name": "GlobalCoefficientDefinition"
+  }
+ ],
+ "ModelConfiguration": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core.data.model_configuration",
+   "module_short": "ansys.simai.core.data.model_configuration",
+   "name": "ModelConfiguration"
+  }
+ ],
+ "ModelInput": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core.data.model_configuration",
+   "module_short": "ansys.simai.core.data.model_configuration",
+   "name": "ModelInput"
+  }
+ ],
+ "ModelOutput": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core.data.model_configuration",
+   "module_short": "ansys.simai.core.data.model_configuration",
+   "name": "ModelOutput"
+  }
+ ],
+ "asc.SimAIClient": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core",
+   "module_short": "ansys.simai.core",
+   "name": "SimAIClient"
+  }
+ ]
+}

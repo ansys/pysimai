@@ -1,0 +1,56 @@
+{
+ "NotFoundError": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core.errors",
+   "module_short": "ansys.simai.core.errors",
+   "name": "NotFoundError"
+  }
+ ],
+ "ProcessingError": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core.errors",
+   "module_short": "ansys.simai.core.errors",
+   "name": "ProcessingError"
+  }
+ ],
+ "asc.SimAIClient": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core",
+   "module_short": "ansys.simai.core",
+   "name": "SimAIClient"
+  }
+ ],
+ "os.listdir": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "os",
+   "module_short": "os",
+   "name": "listdir"
+  }
+ ],
+ "os.path.join": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "os.path",
+   "module_short": "os.path",
+   "name": "join"
+  }
+ ],
+ "os.path.splitext": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "os.path",
+   "module_short": "os.path",
+   "name": "splitext"
+  }
+ ]
+}

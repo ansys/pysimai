@@ -1,0 +1,11 @@
+{
+ "asc.SimAIClient": [
+  {
+   "is_class": false,
+   "is_explicit": false,
+   "module": "ansys.simai.core",
+   "module_short": "ansys.simai.core",
+   "name": "SimAIClient"
+  }
+ ]
+}

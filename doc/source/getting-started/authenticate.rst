@@ -154,9 +154,8 @@ For more about configuration files, see :doc:`/getting-started/use-a-configurati
 Manage consents
 ---------------
 
-A consent is the authorization record that lets a client, such as PySimAI, use offline tokens.
-It's the offline access authorization that the :ref:`offline tokens <offline_tokens>` of this
-client depend on. List and revoke consents through the client:
+A consent is the authorization record that lets a client, such as PySimAI, use
+:ref:`offline tokens <offline_tokens>`. List and revoke consents through the client:
 
 .. code-block:: python
 

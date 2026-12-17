@@ -89,7 +89,7 @@ Choose it from your use case and your training data:
 
 - Design exploration: you want to generate many diverse geometries. Provide diverse training data
   and favor interpolation quality with the ``"default"`` build preset.
-- Complex geometric features: your geometries have fine details or intricate shapes that the model
+- Complex geometric features: your geometries have fine details or complex shapes that the model
   must reproduce faithfully. Provide enough training data to represent those features and use a
   longer build preset to favor reconstruction quality.
 - Small sets (2 to 10 geometries) focused on interpolation: use a lower build preset

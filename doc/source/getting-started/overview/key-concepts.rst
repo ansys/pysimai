@@ -43,9 +43,8 @@ design language as its training data. A GeomAI model doesn't predict physical fi
 In PySimAI, you work with GeomAI models through their own client,
 :class:`~ansys.simai.core.data.geomai.client.GeomAIClient`, that you get with
 ``simai_client.geomai``: ``simai_client.geomai.projects``,
-``simai_client.geomai.training_data``, and so on. GeomAI models are a type of AI model of the
-same platform, not a separate product: they use the same organization and the same
-authentication as SimAI models.
+``simai_client.geomai.training_data``, and so on. GeomAI models belong to the same platform and use
+the same organization and the same authentication as SimAI models.
 
 Choose the type of AI model
 ---------------------------
