@@ -56,9 +56,9 @@ Check a geometry with PyVista
 
 .. TODO: confirm that the documentation may name PyVista before publication.
 
-This script uses `PyVista <https://docs.pyvista.org/>`_ to check every ``.vtp`` and ``.stl`` file
-of a folder before upload. It doesn't connect to Ansys SimAI. Install PyVista with
-``pip install pyvista``.
+Check locally that your geometries meet the requirements before you upload them. This script uses
+`PyVista <https://docs.pyvista.org/>`_ to check every ``.vtp`` and ``.stl`` file of a folder. It
+doesn't connect to Ansys SimAI. Install PyVista with ``pip install pyvista``.
 
 .. code-block:: python
 
@@ -102,9 +102,9 @@ The number of training geometries determines what the GeomAI model can learn:
 
 - Very few geometries (2 to 10): the GeomAI model can only interpolate between these shapes and
   doesn't learn general geometric features.
-- Moderate set: the GeomAI model starts to capture patterns and variations. This is a good
+- Moderate set (10 to 30): the GeomAI model starts to capture patterns and variations. This is a good
   starting point for most projects.
-- Large set: the GeomAI model can capture complex variations and fine details, which gives a
+- Large set (above 50): the GeomAI model can capture complex variations and fine details, which gives a
   richer design space.
 
 For the build preset that fits each size, see :doc:`/user-guide/geomai-models/configure-a-model`.

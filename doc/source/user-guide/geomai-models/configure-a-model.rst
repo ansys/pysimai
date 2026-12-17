@@ -53,7 +53,7 @@ geometries in the training data:
    :header-rows: 1
    :widths: 30 70
 
-   * - ``build_preset`` value
+   * - ``build_preset``
      - Training duration
    * - ``"debug"``
      - 4 minutes + 15 seconds per geometry
