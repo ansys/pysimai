@@ -73,6 +73,11 @@ Model Evaluation Report. It takes the same ``file`` parameter:
 
    workspace.download_mer_data("<path_to_your_output_file>")
 
+.. note::
+
+   The data of the Model Evaluation Report covers 50 training data points of the
+   :term:`training subset` and all the training data points of the :term:`test subset`.
+
 Expected result when you download the Model Evaluation Report of a SimAI model
 ------------------------------------------------------------------------------
 

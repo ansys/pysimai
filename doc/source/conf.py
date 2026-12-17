@@ -255,7 +255,7 @@ redirects = {
     "user_guide/pysimai_ug/best_practices": "/user-guide/common-tasks/work-asynchronously.html",
     "user_guide/optimization_guide/index": "/user-guide/simai-models/optimization-overview.html",
     "user_guide/optimization_guide/non-parametric_optimization": "/user-guide/simai-models/optimize-a-design.html",
-    "user_guide/optimization_guide/configure_npo": "/user-guide/simai-models/configure-an-optimization.html",
+    "user_guide/optimization_guide/configure_npo": "/user-guide/simai-models/fine-tune-an-optimization.html",
     "user_guide/generative_design_ug/index": "/user-guide/geomai-models/index.html",
     "user_guide/generative_design_ug/data_preparation": "/user-guide/geomai-models/prepare-training-data.html",
     "user_guide/generative_design_ug/model_setup_and_goals": "/user-guide/geomai-models/configure-a-model.html",

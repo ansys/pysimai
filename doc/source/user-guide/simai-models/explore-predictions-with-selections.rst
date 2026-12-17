@@ -19,8 +19,8 @@ Script to explore many predictions of a SimAI model with selections
 -------------------------------------------------------------------
 
 This script selects the geometries of a workspace whose ``length`` metadata is between 4 and 5,
-runs a prediction for each of them at three inlet velocities, and exports all the global
-coefficients to an Excel file.
+runs a prediction for each of them at three inlet velocities, prints the ID of each prediction,
+and exports all the global coefficients to an Excel file.
 
 .. code-block:: python
 
@@ -44,6 +44,8 @@ coefficients to an Excel file.
        # Run the predictions of a selection
        selection.run_predictions()
        selection.wait()
+       for prediction in selection.predictions:
+           print(f"Prediction {prediction.id} is ready")
 
        # Run postprocessings on a selection
        global_coefficients = selection.post.global_coefficients()
@@ -73,7 +75,18 @@ When you create a selection, it finds the predictions that already exist for its
 Run the predictions of a selection
 ----------------------------------
 
-``selection.run_predictions()`` runs a prediction for each point that has none yet. Then:
+``selection.run_predictions()`` runs a prediction for each point that has none yet. The
+``selection`` variable comes from the script at the start of the page:
+
+.. code-block:: python
+
+   selection.run_predictions()
+   selection.wait()
+
+   for prediction in selection.predictions:
+       print(f"Prediction {prediction.id} is ready")
+
+Then:
 
 - ``selection.wait()`` blocks until all the predictions and postprocessings of the selection end.
   It raises :class:`~ansys.simai.core.errors.SimAIError` for one failure, or
@@ -156,7 +169,8 @@ matches all values greater than or equal to 4. The method raises ``TypeError`` i
 Expected result when you run the script
 ---------------------------------------
 
-It prints the number of points, then ``Global coefficients exported``. The file
+It prints the number of points, one line for each prediction (``Prediction <id> is ready``),
+then ``Global coefficients exported``. The file
 ``selection_global_coefficients.xlsx`` holds the global coefficients of all the predictions.
 
 Errors when you explore many predictions of a SimAI model with selections
