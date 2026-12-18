@@ -41,7 +41,7 @@ Prerequisites for a non-parametric optimization with a SimAI model
 Make sure you have:
 
 - A built SimAI model and its workspace.
-- A baseline geometry uploaded to the workspace (supported formats: ``vtp``, ``stl``, ``zip``, ``cgns``).
+- A baseline geometry uploaded to the workspace (supported formats: ``vtp``, ``stl``, ``zip``).
 - Bounding boxes that define the regions where deformations can occur.
 - The ``ansys-simai-core`` library installed.
 - (Optional) The ``pyvista`` library (or your preferred CAD tool) installed for bounding box visualization.

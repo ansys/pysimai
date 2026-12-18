@@ -56,9 +56,10 @@ Check a geometry with PyVista
 
 .. TODO: confirm that the documentation may name PyVista before publication.
 
-Check locally that your geometries meet the requirements before you upload them. This script uses
-`PyVista <https://docs.pyvista.org/>`_ to check every ``.vtp`` and ``.stl`` file of a folder. It
-doesn't connect to Ansys SimAI. Install PyVista with ``pip install pyvista``.
+This script uses `PyVista <https://docs.pyvista.org/>`_ to check locally that every ``.vtp`` and
+``.stl`` file of a folder is watertight and manifold. It doesn't check self-penetration: check it
+in your CAD or meshing tool. It doesn't connect to Ansys SimAI. Install PyVista with
+``pip install pyvista``.
 
 .. code-block:: python
 
@@ -98,16 +99,20 @@ If a geometry isn't watertight or manifold, try these fixes:
 Choose how many geometries to use as training data
 --------------------------------------------------
 
-The number of training geometries determines what the GeomAI model can learn:
+A GeomAI model needs at least 2 geometries to train. The number of training geometries
+determines what the GeomAI model can learn. These numbers are rough orders of magnitude, not
+limits:
 
-- Very few geometries (2 to 10): the GeomAI model can only interpolate between these shapes and
-  doesn't learn general geometric features.
-- Moderate set (10 to 30): the GeomAI model starts to capture patterns and variations. This is a good
-  starting point for most projects.
-- Large set (above 50): the GeomAI model can capture complex variations and fine details, which gives a
-  richer design space.
+- Small set (about 2 to 10 geometries): the GeomAI model mostly interpolates between these shapes
+  and doesn't learn general geometric features.
+- Moderate set (around 30 geometries): the GeomAI model starts to capture patterns and variations,
+  and the geometries that you generate become more interesting.
+- Large set (more than 50 geometries): the GeomAI model can capture complex variations and fine
+  details, which gives a richer design space.
 
-For the build preset that fits each size, see :doc:`/user-guide/geomai-models/configure-a-model`.
+In general, more geometries give a better GeomAI model. The build preset that fits your project
+depends on both the number and the complexity of the geometries. For the details, see
+:doc:`/user-guide/geomai-models/configure-a-model`.
 
 More about how to prepare training data for a GeomAI model
 ----------------------------------------------------------

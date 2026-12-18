@@ -44,7 +44,7 @@ that you want to use, set ``build_preset="default"`` or another value: see
    # Show how many training data points are ready before the build
    project_data = project.list_training_data()
    ready_data = [data for data in project_data if data.is_ready]
-   print(f"Project has {len(ready_data)}/{len(project_data)} ready training data")
+   print(f"Project has {len(ready_data)}/{len(project_data)} ready training data points")
 
    # Start the build of a GeomAI model
    configuration = GeomAIModelConfiguration(build_preset="debug")
@@ -77,7 +77,7 @@ and the ``is_ready`` property:
 
    project_data = project.list_training_data()
    ready_data = [data for data in project_data if data.is_ready]
-   print(f"Project has {len(ready_data)}/{len(project_data)} ready training data")
+   print(f"Project has {len(ready_data)}/{len(project_data)} ready training data points")
 
 .. warning::
 
@@ -161,15 +161,11 @@ To stop a build in progress, call
 on the project, or
 :meth:`geomai_client.projects.cancel_build()<ansys.simai.core.data.geomai.projects.GeomAIProjectDirectory.cancel_build>`
 with the project or its ID. Both raise :class:`~ansys.simai.core.errors.ProcessingError` with the
-message ``No build pending for this project.`` if no build is pending:
+message ``No build pending for this project.`` when the server reports that no build is running:
 
 .. code-block:: python
 
-   try:
-       project.cancel_build()
-       print("Build canceled.")
-   except ProcessingError as error:
-       print(f"Nothing to cancel: {error}")
+   project.cancel_build()
 
 Expected result when you run the script
 ---------------------------------------
@@ -179,7 +175,7 @@ progress line every 60 seconds until the build ends:
 
 .. code-block:: text
 
-   Project has <ready>/<total> ready training data
+   Project has <ready>/<total> ready training data points
    Started build for model <model_id>
    Model <model_id> is still training...
    Model <model_id> trained successfully and is ready to use.
@@ -199,7 +195,7 @@ Errors when you build a GeomAI model
      - Fix
    * - :class:`~ansys.simai.core.errors.ProcessingError`
      - Raised by ``wait()``: the build failed.
-     - Read ``model.failure_reason``. Check that all training data is ready and valid, then start
+     - Read ``model.failure_reason``. Check that all training data points are ready and valid, then start
        a new build.
    * - :class:`~ansys.simai.core.errors.ProcessingError`
      - Raised by ``cancel_build()``: no build is pending for the project.

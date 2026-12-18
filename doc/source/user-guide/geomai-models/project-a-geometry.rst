@@ -15,11 +15,12 @@ to be part of the training data. Upload it, then project it with
 Before you project a geometry
 -----------------------------
 
-Projecting requires a built GeomAI model and a geometry file. To get them:
+You need:
 
-#. Build a GeomAI model. The build creates the workspace. See
-   :doc:`/user-guide/geomai-models/build-a-model`.
-#. Prepare the geometry file. It must meet the same requirements as training data. See
+#. A built GeomAI model and its :term:`workspace`. The build creates the workspace. See
+   :doc:`/user-guide/geomai-models/build-a-model`. To find the name of the workspace, list the
+   workspaces. See :doc:`/user-guide/common-tasks/manage-resources`.
+#. A geometry file that meets the same requirements as training data. See
    :ref:`geometry_requirements`.
 
 Script to project a geometry onto the latent space
@@ -83,7 +84,8 @@ Run the projection
 
 Run the projection with ``geomai_client.projections.run(geometry, workspace)``, or with
 :meth:`geometry.run_projection(workspace)<ansys.simai.core.data.geomai.geometries.GeomAIGeometry.run_projection>`.
-If you don't pass ``workspace``, the projection uses the current workspace of the client.
+If you don't pass ``workspace``, the projection uses the current workspace of the client. To set it, use the ``geomai_workspace`` client option or ``geomai_client.set_current_workspace("<your_workspace_name>")``. For more information, see
+:doc:`/user-guide/common-tasks/client-options`.
 
 .. code-block:: python
 
@@ -137,13 +139,14 @@ computing it again.
 To look up a projection without starting a computation, call
 :meth:`geometry.get_projection(workspace)<ansys.simai.core.data.geomai.geometries.GeomAIGeometry.get_projection>`.
 It returns ``None`` if the geometry isn't projected onto the GeomAI model of this workspace yet.
-The variables ``geometry`` and ``workspace`` come from the script at the start of the page:
+The variable ``workspace`` comes from the script at the start of the page, and ``other_geometry`` is a geometry that you uploaded and haven't projected yet:
 
 .. code-block:: python
 
-   existing_projection = geometry.get_projection(workspace)
+   other_geometry = geomai_client.geometries.get(name="<your_other_geometry_name>")
+   existing_projection = other_geometry.get_projection(workspace)
    if existing_projection is None:
-       print("Geometry has not yet been projected onto this workspace's model.")
+       print("This geometry hasn't been projected onto the model of this workspace yet.")
 
 To list all projections of a workspace, use
 :meth:`workspace.list_projections()<ansys.simai.core.data.geomai.workspaces.GeomAIWorkspace.list_projections>`
@@ -184,6 +187,10 @@ Errors when you project a geometry
      - ``n`` is larger than the number of latent parameters of the GeomAI model.
      - Use a lower value of ``n``. See
        :doc:`/user-guide/geomai-models/work-with-a-reduced-latent-space`.
+   * - :class:`~ansys.simai.core.errors.InvalidArguments`
+     - You didn't pass a workspace and the client has no current workspace. The message reads
+       ``Argument None is neither a data model nor an ID string.``
+     - Pass the workspace, or set the current workspace.
    * - ``AttributeError``
      - The file name has no extension.
      - Pass a file name with an extension.

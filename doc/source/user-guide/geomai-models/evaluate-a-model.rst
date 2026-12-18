@@ -15,6 +15,13 @@ read its reconstruction metrics, and check the settings that the model was train
 metrics or the generated geometries show a quality problem, see
 :doc:`/user-guide/geomai-models/troubleshoot-a-model`.
 
+Before you evaluate a model
+---------------------------
+
+You need a built GeomAI model and its :term:`workspace`. The build creates the workspace. See
+:doc:`/user-guide/geomai-models/build-a-model`. To find the name of the workspace, list the
+workspaces. See :doc:`/user-guide/common-tasks/manage-resources`.
+
 Script to evaluate a GeomAI model
 ---------------------------------
 
@@ -42,16 +49,6 @@ settings. Replace the organization and the workspace name with yours.
        print(f"Latent parameters: {manifest.nb_latent_parameters}")
    except NotFoundError:
        print("This GeomAI model has no model manifest")
-
-Before you evaluate a model
----------------------------
-
-To evaluate a GeomAI model, you need its workspace:
-
-#. Build the GeomAI model. See :doc:`/user-guide/geomai-models/build-a-model`. The build creates
-   the workspace.
-#. Get the workspace by its name. To find the name, list the workspaces. See
-   :doc:`/user-guide/common-tasks/manage-resources`.
 
 Download the Model Evaluation Report
 ------------------------------------
@@ -127,10 +124,10 @@ Look at the generated geometries
 
    The metrics of the report don't show everything. Before you use a GeomAI model in a workflow,
    look at the geometries that it generates. Generate random geometries to get an overview of what
-   the model can produce, and interpolate between two training geometries to check that the
-   transitions are smooth, without abrupt jumps or garbled intermediate shapes. See
+   the model can produce, and interpolate between two training geometries. See
    :doc:`/user-guide/geomai-models/generate-geometries` and
-   :doc:`/user-guide/geomai-models/interpolate-geometries`.
+   :doc:`/user-guide/geomai-models/interpolate-geometries`. If you see a quality problem, see
+   :doc:`/user-guide/geomai-models/troubleshoot-a-model`.
 
 Expected result when you run the script
 ---------------------------------------

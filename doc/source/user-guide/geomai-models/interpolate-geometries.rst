@@ -15,15 +15,12 @@ Interpolate between two geometries of the training data by mixing their
 and generate a geometry for each mix. To get the latent parameters of a geometry that isn't in the
 training data, see :doc:`/user-guide/geomai-models/project-a-geometry`.
 
-Before you interpolate
-----------------------
+Before you interpolate geometries
+---------------------------------
 
-Interpolating requires a built GeomAI model and its :term:`workspace`. To get them:
-
-#. Upload the training data. See :doc:`/user-guide/geomai-models/upload-training-data`.
-#. Configure the GeomAI model. See :doc:`/user-guide/geomai-models/configure-a-model`.
-#. Build the GeomAI model. The build creates the workspace. See
-   :doc:`/user-guide/geomai-models/build-a-model`.
+You need a built GeomAI model and its :term:`workspace`. The build creates the workspace. See
+:doc:`/user-guide/geomai-models/build-a-model`. To find the name of the workspace, list the
+workspaces. See :doc:`/user-guide/common-tasks/manage-resources`.
 
 Script to interpolate between geometries
 ----------------------------------------
@@ -46,7 +43,7 @@ This script generates 11 geometries on a straight path between two training geom
 
    def interpolate_latents(vec1, vec2, alpha):
        """Linear interpolation between two latent vectors (alpha 0.0 = vec1, 1.0 = vec2)."""
-       return [(1 - alpha) * x + alpha * y for x, y in zip(vec1, vec2)]
+       return [(1 - alpha) * x + alpha * y for x, y in zip(vec1, vec2, strict=True)]
 
 
    simai_client = asc.SimAIClient(organization="<your_organization>")
@@ -90,10 +87,8 @@ features.
 
 .. tip::
 
-   An interpolation is also a good check of a GeomAI model: the intermediate shapes should change
-   gradually, without abrupt jumps or garbled geometries. If the path doesn't look as expected, the
-   training data probably has too few geometries between the two endpoints. For how to fix it, see
-   :doc:`/user-guide/geomai-models/troubleshoot-a-model`.
+   An interpolation is also a good check of a GeomAI model. If the path doesn't look as expected,
+   see :doc:`/user-guide/geomai-models/troubleshoot-a-model`.
 
 Get the latent vectors of the two geometries
 --------------------------------------------
@@ -127,7 +122,7 @@ geometry): ``(1 - alpha) * x + alpha * y`` for each latent parameter. The functi
 
    def interpolate_latents(vec1, vec2, alpha):
        """Linear interpolation between two latent vectors (alpha 0.0 = vec1, 1.0 = vec2)."""
-       return [(1 - alpha) * x + alpha * y for x, y in zip(vec1, vec2)]
+       return [(1 - alpha) * x + alpha * y for x, y in zip(vec1, vec2, strict=True)]
 
 Generate a geometry for each mix
 --------------------------------
@@ -148,9 +143,8 @@ GeomAI model, a prediction generates a geometry.
 Download the generated geometries
 ---------------------------------
 
-Wait for each prediction, then download its geometry. ``wait()`` returns ``False`` when the timeout
-is reached and raises :class:`~ansys.simai.core.errors.ProcessingError` when the prediction
-fails. For more information, see :doc:`/user-guide/common-tasks/work-asynchronously`.
+Wait for each prediction, then download its geometry. For how ``wait()`` works, see
+:doc:`/user-guide/common-tasks/work-asynchronously`.
 
 .. code-block:: python
 

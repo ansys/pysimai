@@ -1,4 +1,4 @@
-:description: Define the model configuration of a SimAI model in PySimAI (model inputs, model outputs, global coefficients, domain of analysis, and build setting), check global coefficient formulas, and reuse the last model configuration.
+:description: Define the model configuration of a SimAI model in PySimAI (model inputs, model outputs, global coefficients, domain of analysis, and build setting), and check global coefficient formulas.
 
 .. _simai_models_configure_a_model:
 
@@ -240,29 +240,8 @@ Always set ``build_preset`` explicitly when you want to train a model for produc
 when you omit it, the ``ModelConfiguration`` constructor uses ``"debug"``. Any other value than
 the four above raises :class:`~ansys.simai.core.errors.InvalidArguments`.
 
-Each iteration processes one training data point, so a build shouldn't have more training data
-points than iterations. If your project has more training data points, choose a longer build
-duration, or discard the data that is less relevant to your study or redundant. For more
-information, see :doc:`/user-guide/simai-models/build-settings`.
-
-Reuse the configuration of the last model build
------------------------------------------------
-
-The :attr:`Project.last_model_configuration <ansys.simai.core.data.projects.Project.last_model_configuration>`
-property returns the model configuration of the last model build of a project, or ``None`` if the
-project has no build yet. Change what you need before you build the model. To build it, see
-:doc:`/user-guide/simai-models/build-a-model`:
-
-.. code-block:: python
-
-   model_configuration = project.last_model_configuration
-   model_configuration.build_preset = "2_days"
-
-To use it in another project, set its ``project`` attribute:
-
-.. code-block:: python
-
-   model_configuration.project = simai_client.projects.get(name="<your_other_project_name>")
+A build shouldn't have more training data points than iterations. For more information, see
+:doc:`/user-guide/simai-models/build-settings`.
 
 Expected result when you run the script
 ---------------------------------------
@@ -296,6 +275,5 @@ More about how to configure a SimAI model
 
 - :doc:`/user-guide/simai-models/build-a-model`
 - :ref:`ref_basic_build_model`
-- :ref:`ref_model_configuration_reuse`
 - :class:`~ansys.simai.core.data.model_configuration.ModelConfiguration`
 - :meth:`Project.process_gc_formula() <ansys.simai.core.data.projects.Project.process_gc_formula>`

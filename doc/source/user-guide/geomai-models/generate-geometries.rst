@@ -18,6 +18,13 @@ In a GeomAI model, a prediction generates a geometry. Each prediction returns a
   :meth:`geomai_client.predictions.sample()<ansys.simai.core.data.geomai.predictions.GeomAIPredictionDirectory.sample>`
   for a random geometry.
 
+Before you generate geometries
+------------------------------
+
+You need a built GeomAI model and its :term:`workspace`. The build creates the workspace. See
+:doc:`/user-guide/geomai-models/build-a-model`. To find the name of the workspace, list the
+workspaces. See :doc:`/user-guide/common-tasks/manage-resources`.
+
 Script to generate geometries
 -----------------------------
 
@@ -67,15 +74,6 @@ This script generates five geometries from random latent parameters and download
        except ProcessingError:
            print(f"Prediction {i + 1} failed: {prediction.failure_reason}")
 
-Before you generate geometries
-------------------------------
-
-You need a built GeomAI model and its :term:`workspace`. To get them:
-
-#. Configure the GeomAI model. See :doc:`/user-guide/geomai-models/configure-a-model`.
-#. Build the GeomAI model. The build creates the workspace where you run predictions. See
-   :doc:`/user-guide/geomai-models/build-a-model`.
-
 Generate a geometry from latent parameters
 ------------------------------------------
 
@@ -98,13 +96,18 @@ get the number of latent parameters, draw random latent parameters, and run the 
 its latent vector, or an empty dictionary when the workspace has no latent parameters. Use these
 vectors as reference points for exploration and interpolation.
 
+The length of a latent vector is the number of latent parameters of the model. The quickstart reads
+it from ``workspace.model_manifest.nb_latent_parameters``. Models built before manifests existed
+have no manifest and raise a ``NotFoundError``, so this script reads it from the latent vectors.
+
 Follow these rules for ``latent_params``:
 
 - Length: the list can have as many floats as the :term:`number of latent parameters` of the
   GeomAI model, 512 by default, or fewer. For a shorter list, see
   :doc:`/user-guide/geomai-models/work-with-a-reduced-latent-space`.
-- Range: values typically range from -3 to +3 for meaningful results. Values far from the latent
-  parameters of the training data can give garbled or void geometries.
+- Range: stay close to the latent parameters of the training data. The script draws values from a
+  standard normal distribution, which gives values mostly between -3 and +3. Values far from the
+  latent parameters of the training data can give garbled or void geometries.
 
 .. tip::
 
@@ -113,7 +116,9 @@ Follow these rules for ``latent_params``:
 
 ``geomai_client.predictions.run()`` also accepts the configuration as a dictionary, for example
 ``dict(latent_params=[0.1, 1.2, 0.76])``. If you don't pass ``workspace``, the prediction runs in
-the current workspace of the client.
+the current workspace of the client. To set it, use the ``geomai_workspace`` client option or
+``geomai_client.set_current_workspace("<your_workspace_name>")``. For more information, see
+:doc:`/user-guide/common-tasks/client-options`.
 
 Download a generated geometry
 -----------------------------
@@ -134,9 +139,8 @@ In the script, these lines download the geometry of each prediction:
    except ProcessingError:
        print(f"Prediction {i + 1} failed: {prediction.failure_reason}")
 
-``wait()`` returns ``False`` on timeout and raises
-:class:`~ansys.simai.core.errors.ProcessingError` if the prediction fails. For more ways to wait,
-see :doc:`/user-guide/common-tasks/work-asynchronously`.
+For how ``wait()`` works and for more ways to wait, see
+:doc:`/user-guide/common-tasks/work-asynchronously`.
 
 ``prediction.download()`` waits for the prediction before it downloads. To download by ID, use
 ``geomai_client.predictions.download(prediction.id, "<your_output_file>.vtp")``. This method
@@ -196,7 +200,7 @@ script:
    prediction.download("sample.vtp")
 
 ``sample()`` also accepts a ``resolution`` argument. Without it, the resolution is set
-automatically from the closest training sample.
+automatically from the closest training data point.
 
 Expected result when you run the script
 ---------------------------------------
@@ -226,10 +230,14 @@ Errors when you generate geometries
        resolution.
    * - :class:`~ansys.simai.core.errors.InvalidArguments`
      - ``latent_params`` is missing or isn't a list of floats.
-     - Fix the configuration.
+     - Read the message: it lists each invalid field and the reason.
    * - :class:`~ansys.simai.core.errors.InvalidArguments`
      - ``resolution`` isn't a tuple of three positive integers.
      - Fix the resolution.
+   * - :class:`~ansys.simai.core.errors.InvalidArguments`
+     - You didn't pass a workspace and the client has no current workspace. The message reads
+       ``Argument None is neither a data model nor an ID string.``
+     - Pass the workspace, or set the current workspace.
    * - :class:`~ansys.simai.core.errors.NotFoundError`
      - No workspace has the requested name.
      - Check the workspace name with ``geomai_client.workspaces.list()``. For more information, see

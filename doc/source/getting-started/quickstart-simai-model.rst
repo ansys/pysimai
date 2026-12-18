@@ -55,7 +55,7 @@ for production.
     )
     from ansys.simai.core.errors import ProcessingError
 
-    TRAINING_DATA_PATH = "<path_to_your_simulation_folders>"
+    DATASET_PATH = "<path_to_your_simulation_folders>"
     GEOMETRY_PATH = "<path_to_your_new_geometry>"
 
     simai_client = asc.SimAIClient(organization="<your_organization>")
@@ -66,8 +66,8 @@ for production.
     # Step 2: Upload the training data
     # Upload one training data point for each simulation folder
     uploaded_training_data = []
-    for folder_name in sorted(os.listdir(TRAINING_DATA_PATH)):
-        folder_path = os.path.join(TRAINING_DATA_PATH, folder_name)
+    for folder_name in sorted(os.listdir(DATASET_PATH)):
+        folder_path = os.path.join(DATASET_PATH, folder_name)
         if not os.path.isdir(folder_path):
             continue
         training_data = simai_client.training_data.create(folder_name, project=project)
@@ -159,8 +159,8 @@ raises :class:`~ansys.simai.core.errors.ProcessingError` if it fails.
 .. code-block:: python
 
     uploaded_training_data = []
-    for folder_name in sorted(os.listdir(TRAINING_DATA_PATH)):
-        folder_path = os.path.join(TRAINING_DATA_PATH, folder_name)
+    for folder_name in sorted(os.listdir(DATASET_PATH)):
+        folder_path = os.path.join(DATASET_PATH, folder_name)
         if not os.path.isdir(folder_path):
             continue
         training_data = simai_client.training_data.create(folder_name, project=project)

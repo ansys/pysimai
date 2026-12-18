@@ -14,6 +14,13 @@ dimensions capture the largest sources of variation in the training data, and la
 capture finer and finer details. A reduced latent space keeps the first ``n`` dimensions only.
 You can often work with it for exploration and interpolation.
 
+Before you work with a reduced latent space
+-------------------------------------------
+
+You need a built GeomAI model and its :term:`workspace`. The build creates the workspace. See
+:doc:`/user-guide/geomai-models/build-a-model`. To find the name of the workspace, list the
+workspaces. See :doc:`/user-guide/common-tasks/manage-resources`.
+
 Script to work with a reduced latent space
 ------------------------------------------
 

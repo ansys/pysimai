@@ -24,8 +24,8 @@ Prerequisites
 Script to build a first GeomAI model and generate geometries
 ------------------------------------------------------------
 
-Replace the placeholders, then run the script. It uses the ``debug`` build preset, which trains
-on four training data points for one epoch: use it to check your setup, not for production.
+Replace the placeholders, then run the script. It uses the ``debug`` build preset, a quick test
+to check your setup, not for production.
 
 .. note::
 
@@ -82,6 +82,8 @@ on four training data points for one epoch: use it to check your setup, not for 
 
     # Step 4: Get the workspace of the model
     workspace = project.get_last_workspace()
+    if workspace is None:
+        raise SystemExit("The project has no workspace yet.")
     nb_latent_params = workspace.model_manifest.nb_latent_parameters
 
     # Step 5: Generate geometries
@@ -145,15 +147,14 @@ Build the model
 ---------------
 
 :class:`~ansys.simai.core.data.geomai.models.GeomAIModelConfiguration` sets the training
-duration of the model with a ``build_preset``. The example uses the ``debug`` preset, which trains
-on four training data points for one epoch. Use it to check your setup, not for production. For the
-other values and for the ``nb_epochs`` option, see
+duration of the model with a ``build_preset``. The example uses the ``debug`` preset, a quick test
+to check your setup, not for production. For the other values and for the ``nb_epochs`` option, see
 :ref:`the build preset of a GeomAI model <geomai_models_build_preset>`.
 :meth:`GeomAIModelDirectory.build() <ansys.simai.core.data.geomai.models.GeomAIModelDirectory.build>`
 starts the model build and returns a :class:`~ansys.simai.core.data.geomai.models.GeomAIModel`.
 :meth:`GeomAIModel.wait(timeout=60) <ansys.simai.core.data.geomai.models.GeomAIModel.wait>`
-returns ``False`` every minute while the build runs, and raises
-:class:`~ansys.simai.core.errors.ProcessingError` if the build fails.
+waits up to one minute for the build to end, so the script loops until the build is done. For how
+``wait()`` works, see :doc:`/user-guide/common-tasks/work-asynchronously`.
 
 .. code-block:: python
 
@@ -180,6 +181,8 @@ of :term:`latent parameters <latent parameter>` of the model.
 .. code-block:: python
 
     workspace = project.get_last_workspace()
+    if workspace is None:
+        raise SystemExit("The project has no workspace yet.")
     nb_latent_params = workspace.model_manifest.nb_latent_parameters
 
 Generate geometries
@@ -243,7 +246,7 @@ Errors when you build a first GeomAI model and generate geometries
    * - :class:`~ansys.simai.core.errors.InvalidArguments`
      - The model configuration or the prediction configuration is invalid, for example with
        both ``build_preset`` and ``nb_epochs``.
-     - Fix the configuration as the message describes.
+     - Read the message: it lists each invalid field and the reason.
    * - :class:`~ansys.simai.core.errors.ApiClientError`
      - The server refuses a request. The ``status_code`` attribute gives the HTTP status.
      - Read the message: it contains the reason returned by the server.

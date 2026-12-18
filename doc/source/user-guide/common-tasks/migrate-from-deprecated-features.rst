@@ -120,8 +120,6 @@ in a future release.
      - GeomAI models
      - 0.4.9
 
-.. TODO: confirm the removal date of sample() with the product team.
-
 Removed features
 ----------------
 

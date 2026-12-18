@@ -191,11 +191,11 @@ SimAI models
 
    geometry of a SimAI model
       The 3D surface mesh of a design on which you run a :term:`prediction`. You upload it to
-      the workspace of a SimAI model, in VTP format (recommended), STL format, or CGNS format.
+      the workspace of a SimAI model, in VTP format (recommended) or STL format.
       To upload a geometry made of several STL files, put them in one ZIP archive. In PySimAI,
       upload it with
       :meth:`GeometryDirectory.upload() <ansys.simai.core.data.geometries.GeometryDirectory.upload>`,
-      which accepts the ``vtp``, ``stl``, ``zip``, and ``cgns`` file extensions. PySimAI class:
+      which accepts the ``vtp``, ``stl``, and ``zip`` file extensions. PySimAI class:
       :class:`~ansys.simai.core.data.geometries.Geometry`.
 
    global coefficient

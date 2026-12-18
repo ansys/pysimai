@@ -111,7 +111,8 @@ Each method returns a list of postprocessings
 
 ``global_coefficients()`` and ``surface_evolution()`` return an
 :class:`~ansys.simai.core.data.lists.ExportablePPList` object, which also exports all the results
-in one file with ``export(format=...)``: ``"json"`` (default), ``"xlsx"``, or ``"csv.zip"``.
+in one file with ``export(format=...)``. For the formats, see
+:doc:`/user-guide/simai-models/postprocess-predictions`.
 
 .. code-block:: python
 
@@ -187,8 +188,7 @@ Errors when you explore many predictions of a SimAI model with selections
      - Several predictions or postprocessings of the selection failed.
      - Read the errors in the exception, fix the geometries or scalars, and run again.
    * - :class:`~ansys.simai.core.errors.InvalidArguments`
-     - ``export()`` got a format other than ``json``, ``xlsx``, ``csv.zip``, or the selection has
-       no prediction to export.
+     - ``export()`` got an unsupported format, or the selection has no prediction to export.
      - Use an accepted format, and run the predictions first.
    * - ``ValueError``
      - ``Selection`` got no scalars, or ``sweep()`` got an unknown or non-numerical metadata.

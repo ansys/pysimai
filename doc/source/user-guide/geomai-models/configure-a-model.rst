@@ -1,4 +1,4 @@
-:description: Configure the build of a GeomAI model with GeomAIModelConfiguration: set the build preset, then fine-tune the number of epochs and the number of latent parameters, or reuse the last configuration of a project.
+:description: Configure the build of a GeomAI model with GeomAIModelConfiguration: set the training duration with a build preset or a number of epochs, and optionally the number of latent parameters.
 
 .. _model_setup_geomai:
 
@@ -17,7 +17,10 @@ suit most projects.
 Script to configure a GeomAI model
 ----------------------------------
 
-This script creates a configuration for a quick test build and prints it. To start the build, see
+This script creates a configuration for a quick test build and prints it. The training duration is
+the only required part of the configuration: set exactly one of ``build_preset`` or ``nb_epochs``.
+If you set both or neither, ``GeomAIModelConfiguration`` raises
+:class:`~ansys.simai.core.errors.InvalidArguments`. To start the build, see
 :doc:`/user-guide/geomai-models/build-a-model`.
 
 .. code-block:: python
@@ -28,18 +31,11 @@ This script creates a configuration for a quick test build and prints it. To sta
    configuration = GeomAIModelConfiguration(build_preset="debug")
    print(configuration)
 
-Set the training duration
--------------------------
+Configuration parameters
+------------------------
 
-The training duration is the only required part of the configuration. Set exactly one of these
-parameters:
-
-- ``build_preset``: a preset that sets the training duration from the number of geometries in
-  the training data.
-- ``nb_epochs``: the number of :term:`epochs <epoch>`. See :ref:`geomai_models_set_epochs`.
-
-If you set both or neither, ``GeomAIModelConfiguration`` raises
-:class:`~ansys.simai.core.errors.InvalidArguments`.
+The sections that follow explain each parameter of the configuration. ``build_preset`` and
+``nb_epochs`` set the training duration. ``nb_latent_param`` is optional.
 
 .. _geomai_models_build_preset:
 
@@ -47,7 +43,8 @@ Set the build preset
 ~~~~~~~~~~~~~~~~~~~~
 
 The ``build_preset`` parameter sets the training duration. The duration grows with the number of
-geometries in the training data:
+geometries in the training data. The values in the table are estimates of the whole time between
+the start and the end of the model build:
 
 .. list-table::
    :header-rows: 1
@@ -69,7 +66,7 @@ These values apply to GeomAI models only. SimAI models use other ``build_preset`
 
 Use ``"debug"`` to test your pipeline. A debug build uses a subset of four
 :term:`training data points <training data point>` and one epoch, which reduces the runtime while
-you check the processing workflow. A model built in debug mode isn't meant for production. For a
+you check the processing workflow. A model built with the ``"debug"`` build preset isn't meant for production. For a
 model that you want to use, choose ``"short"``, ``"default"``, or ``"long"``. ``"default"`` is the
 usual starting point.
 
@@ -111,12 +108,6 @@ complexity might need a longer build preset so that the model captures the full 
    If generated geometries are too smooth or lack detail, try a longer build preset. If you see
    void volumes or garbled shapes during interpolation, try a shorter one.
 
-Fine-tune the configuration (optional)
---------------------------------------
-
-The parameters in this part are optional. Without them, the model builds with the build preset
-that you set and the default number of latent parameters.
-
 .. _geomai_models_set_epochs:
 
 Set the number of epochs
@@ -150,8 +141,8 @@ Adjust the number of epochs from the quality of the results:
    :class:`~ansys.simai.core.data.geomai.workspaces.GeomAIModelManifest` of the workspace. For
    more information, see :doc:`/user-guide/geomai-models/evaluate-a-model`.
 
-Set the number of latent parameters
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Set the number of latent parameters (optional)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The ``nb_latent_param`` parameter defines the :term:`latent dimension`, that is, the length of
 the :term:`latent vector` that represents each geometry in the :term:`latent space`. Valid values
@@ -167,28 +158,6 @@ are between 2 and 1024. The default value is 512.
    the model encode more complex variations and fine geometric details, but raises the risk of
    overfitting, and the model might fail to generate new geometries correctly. A value that is too
    low can make geometries too coarse and degrade reconstruction.
-
-Reuse the last configuration of a project
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-The
-:attr:`last_model_configuration<ansys.simai.core.data.geomai.projects.GeomAIProject.last_model_configuration>`
-property of a project returns the last configuration used to build a model in that project, or
-``None`` if the project has no model build yet. Pass it to ``geomai_client.models.build()`` to
-build again with the same configuration, in the same project or in another one:
-
-.. code-block:: python
-
-   import ansys.simai.core as asc
-
-   simai_client = asc.SimAIClient(organization="<your_organization>")
-   geomai_client = simai_client.geomai
-
-   project_a = geomai_client.projects.get(name="<your_project_name>")
-   project_b = geomai_client.projects.get(name="<your_other_project_name>")
-
-   configuration = project_a.last_model_configuration
-   new_model = geomai_client.models.build(project_b, configuration)
 
 Expected result when you configure a GeomAI model
 -------------------------------------------------

@@ -58,9 +58,8 @@ Each method of ``prediction.post`` is non-blocking. It starts the postprocessing
 and returns the postprocessing object right away. Later calls with the same parameters return the
 same postprocessing without running it again.
 
-- ``wait()`` blocks until the postprocessing is ready, and raises
-  :class:`~ansys.simai.core.errors.ProcessingError` if it fails.
-- The ``data`` property also blocks until the result is ready.
+- ``wait()`` blocks until the postprocessing is ready.
+- The ``data`` property also waits for the result.
 - ``run=False`` gets an existing postprocessing without computing it, and returns ``None`` if it
   doesn't exist yet: ``prediction.post.surface_vtp(run=False)``.
 

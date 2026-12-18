@@ -92,8 +92,6 @@ can't be reached. In those cases, the error gives the accepted range:
       InputValueError: The number of points to be deformed in the geometry ('nb_point') and
       this detail level ('current_detail_level') might lead to Out of Memory. The maximum detail level is 'max_detail_level'.
 
-A legacy optimization ignores ``detail_level`` and shows a warning.
-
 Restrict the deformation to some parts
 --------------------------------------
 
@@ -123,8 +121,6 @@ dictionary with the same keys:
    For a configuration of ``detail_level``, ``bounding_boxes``, and other parameters that passes
    validation, adding ``part_morphing`` can cause an out-of-memory error. If it happens, lower
    ``detail_level`` or simplify the bounding boxes.
-
-A legacy optimization ignores ``part_morphing`` and shows a warning.
 
 Expected result when you run the script
 ---------------------------------------

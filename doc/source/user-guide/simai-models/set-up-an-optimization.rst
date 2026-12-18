@@ -74,7 +74,7 @@ These parameters are always required:
 - The number of iterations.
 - The global coefficient to optimize.
 
-For a server-side optimization, you also need a maximum displacement and an offline token. The
+You also need a maximum displacement and an offline token. The
 ``scalars`` parameter is optional. For the other optional parameters, see
 :doc:`/user-guide/simai-models/fine-tune-an-optimization`.
 
@@ -86,7 +86,7 @@ Choose a geometry that is representative of your training data, so that the opti
 relevant results. It must be a geometry of the workspace that has been used to build the SimAI
 model.
 
-The accepted geometry formats are ``vtp``, ``stl``, ``zip``, and ``cgns``. Upload the geometry to
+The accepted geometry formats are ``vtp``, ``stl``, and ``zip``. Upload the geometry to
 your workspace with ``simai_client.geometries.upload()`` and wait until Ansys SimAI has processed
 it:
 
@@ -145,9 +145,8 @@ Examples of bounding boxes:
 Set the maximum displacement
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The ``max_displacement`` parameter limits the deformation in each bounding box. It's required for
-a server-side optimization and optional for a legacy one. It's computed from the baseline
-geometry and applies to the whole optimization.
+The ``max_displacement`` parameter limits the deformation in each bounding box. It's computed from
+the baseline geometry and applies to the whole optimization.
 
 Pass one value per bounding box, in the same order as the bounding boxes. The example
 below has one bounding box, so ``max_displacement`` has one value:
@@ -219,7 +218,7 @@ trend to make sure the extra iterations are worth their computation time.
 Provide an offline token
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-A server-side optimization uploads the geometry of the current step to your workspace at each
+An optimization uploads the geometry of the current step to your workspace at each
 iteration. To authenticate on your behalf during this process, the server needs an offline token
 (``offline_token`` parameter).
 
@@ -234,9 +233,9 @@ as you need.
    # Opens a browser login prompt
    offline_token = simai_client.me.generate_offline_token()
 
-If you pass no ``offline_token`` and the client configuration defines none, a server-side
-optimization raises :class:`~ansys.simai.core.errors.InvalidArguments`. A legacy optimization
-doesn't use the token. For more information on tokens, see :ref:`current_user`.
+If you pass no ``offline_token`` and the client configuration defines none, the
+optimization raises :class:`~ansys.simai.core.errors.InvalidArguments`. For more information on
+tokens, see :ref:`current_user`.
 
 Expected result when you run the script
 ---------------------------------------

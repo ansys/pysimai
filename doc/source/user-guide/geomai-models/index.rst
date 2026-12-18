@@ -65,17 +65,6 @@ Follow these pages in order:
 #. :doc:`/user-guide/geomai-models/project-a-geometry`: project an existing geometry onto the
    latent space.
 
-Before you start
-----------------
-
-Install PySimAI and configure the client first. For more information, see
-:doc:`/getting-started/index`. Tasks that apply to both types of AI model, such as waiting for
-results, are in :doc:`/user-guide/common-tasks/index`. To follow the whole workflow in one
-script, see :doc:`/getting-started/quickstart-geomai-model`.
-
-The GeomAI model examples have complete scripts that you can run, starting with
-:ref:`ref_create_project_upload_data`.
-
 .. toctree::
    :maxdepth: 2
    :hidden:

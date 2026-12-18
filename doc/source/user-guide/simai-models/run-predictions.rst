@@ -131,8 +131,8 @@ does the same from the geometry object or ID:
 
 Both methods return a :class:`~ansys.simai.core.data.predictions.Prediction` object right away.
 If a prediction with the same scalars already exists on the geometry, ``run_prediction()``
-returns it. Call ``prediction.wait()`` to block until the prediction is ready. ``wait()`` raises
-:class:`~ansys.simai.core.errors.ProcessingError` if the prediction fails.
+returns it. Call ``prediction.wait()`` to block until the prediction is ready. For how ``wait()``
+works, see :doc:`/user-guide/common-tasks/work-asynchronously`.
 
 Read the confidence score
 -------------------------
@@ -143,7 +143,7 @@ training data. It isn't a measure of accuracy:
 - ``prediction.confidence_score`` is ``"high"`` or ``"low"``.
 - ``prediction.raw_confidence_score`` is its value from 0 to 1.
 
-Both properties block until the prediction is ready.
+Reading these properties waits for the prediction to be ready.
 
 Expected result when you run the script
 ---------------------------------------

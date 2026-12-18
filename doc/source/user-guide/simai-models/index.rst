@@ -57,17 +57,6 @@ Stage 4: analyze and validate the results, on the platform or outside it
 10. :doc:`Evaluate the SimAI model </user-guide/simai-models/evaluate-a-model>` by reading its Model
     Evaluation Report.
 
-Before you start
-----------------
-
-Install PySimAI and configure the client first. For more information, see
-:doc:`/getting-started/index`. Tasks that apply to both types of AI model, such as waiting for
-results, are in :doc:`/user-guide/common-tasks/index`.
-
-The :ref:`Examples <ref_examples>` section has runnable scripts for the main steps:
-:ref:`ref_basic_create_project_upload_data`, :ref:`ref_basic_build_model`, and
-:ref:`ref_basic_run_predictions`.
-
 .. toctree::
    :maxdepth: 2
    :hidden:

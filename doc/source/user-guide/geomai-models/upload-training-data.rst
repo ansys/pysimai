@@ -109,7 +109,8 @@ that aren't ``.vtp`` or ``.stl`` with its own check.
 .. note::
 
    If you don't pass ``project``, the training data is attached to the current project of the
-   client, if one is set. For more information, see
+   client, if one is set. To set it, use the ``geomai_project`` client option or
+   ``geomai_client.set_current_project("<your_project_name>")``. For more information, see
    :doc:`/user-guide/common-tasks/client-options`.
 
 Add existing training data to the project
@@ -135,8 +136,8 @@ To remove training data from a project, use
 .. warning::
 
    ``remove_from_project()`` raises :class:`~ansys.simai.core.errors.ApiClientError` if the
-   training data is the sample of the project, or if the project is in training. For more
-   information, see :doc:`/user-guide/common-tasks/manage-resources`.
+   project is in training. For more information, see
+   :doc:`/user-guide/common-tasks/manage-resources`.
 
 Wait for the processing of the training data
 --------------------------------------------

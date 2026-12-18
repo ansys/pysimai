@@ -41,9 +41,10 @@ If generated geometries are void or garbled:
   :doc:`/user-guide/geomai-models/generate-geometries`. For an interpolation, see
   :doc:`/user-guide/geomai-models/interpolate-geometries`.
 - Keep your own latent parameters in range: if you set latent parameters yourself, keep all values
-  within the approximate range of the latent parameters of your training data, typically -3 to +3.
-  Values far outside this range fall outside the region that the GeomAI model learned.
-- Reduce the training: if void geometries appear even with ``sample()``, the GeomAI model may have
+  within the approximate range of the latent parameters of your training data, which
+  ``workspace.get_latent_parameters()`` returns. Values far outside this range fall outside the
+  region that the GeomAI model learned.
+- Reduce the training: if void geometries appear even with ``sample()``, the GeomAI model might have
   overfit. Try a shorter build preset or fewer epochs.
 
 .. _geomai_increase_resolution:
@@ -81,7 +82,7 @@ Fix a model that doesn't improve after a new build
 .. _geomai_remove_outliers:
 
 Remove outliers from the training data
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+--------------------------------------
 
 A geometry that the report flags in every build, or that is valid but structurally very different
 from the rest of the training data, can pull the GeomAI model in conflicting directions. If the

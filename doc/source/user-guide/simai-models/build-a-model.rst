@@ -111,9 +111,6 @@ failing it. They're all ``False`` by default:
 - ``dismiss_data_with_volume_overflow``: leaves out data points outside the domain of analysis.
 - ``dismiss_data_input_with_nan``: leaves out data points whose model inputs contain NaN values.
 
-To build again with the configuration of the last build, pass
-``project.last_model_configuration``. For an example, see :ref:`ref_model_recomputation`.
-
 Follow the model build
 ----------------------
 
@@ -131,19 +128,11 @@ blocking. For more ways to wait, see :doc:`/user-guide/common-tasks/work-asynchr
 Choose debug mode or production mode
 ------------------------------------
 
-The ``build_preset`` parameter of the model configuration sets the build setting:
-
-- Debug mode (``"debug"``) lasts less than 30 minutes and uses only four training data points. It
-  checks that the model configuration works before a longer production build. Don't use a SimAI
-  model built in debug mode for production purposes.
-- Production mode gives an accurate SimAI model for predictions. Its build duration is the maximum
-  duration of the training step: ``"1_day"`` (up to 24 hours, 50,000 iterations), ``"2_days"``
-  (up to 48 hours, 100,000 iterations, the default build duration), or ``"7_days"`` (up to 7 days,
-  400,000 iterations).
-
-The build duration doesn't include the other steps. Transforming the data takes longer with more training
-data points, and deployment takes longer with more data points in the test subset, because the
-Model Evaluation Report takes more time to generate.
+The ``build_preset`` parameter of the model configuration sets debug mode (``"debug"``: less than
+30 minutes, four training data points, not for production) or the build duration of a production
+build (``"1_day"``, ``"2_days"``, or ``"7_days"``). For the values and the iterations, see
+:ref:`build_preset_parameter`. For the steps of a build and what the build duration includes, see
+:doc:`/user-guide/simai-models/build-settings`.
 
 Cancel a model build
 --------------------
