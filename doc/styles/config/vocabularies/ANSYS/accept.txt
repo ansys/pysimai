@@ -32,3 +32,4 @@ Keycloak
 optiSLang
 trimesh
 watertightness
+(?i)geomai
