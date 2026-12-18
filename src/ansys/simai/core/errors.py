@@ -60,7 +60,7 @@ class ConnectionError(SimAIError, httpx.RequestError):
 
 
 class RateLimitError(ConnectionError):
-    """The server rejected the request because too many requests were made (HTTP 429)."""
+    """The server rejected the request because too many of them were made (HTTP 429)."""
 
 
 class ConfigurationError(SimAIError):
