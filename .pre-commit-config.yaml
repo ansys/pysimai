@@ -9,7 +9,7 @@ repos:
   - id: ruff-format
 
 - repo: https://github.com/asottile/blacken-docs
-  rev: 747ea8f09d32450954f378aa0ab083216822c379  # frozen: 1.21.0
+  rev: 7ae9389351f4090e3993de28015a05a18ca6b8a7  # frozen: 1.21.0
   hooks:
   - id: blacken-docs
 
@@ -28,7 +28,7 @@ repos:
   - id: trailing-whitespace
 
 - repo: https://github.com/python-jsonschema/check-jsonschema
-  rev: d1da4c0f8c655437c971dd11256394e34b4dbedd  # frozen: 0.40.0
+  rev: 5cd68003238a7d47422b94d96a5fa492667cc92c  # frozen: 0.40.0
   hooks:
   - id: check-github-workflows
 
